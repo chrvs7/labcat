@@ -7,6 +7,7 @@ from labcat.checks.command import CommandCheck
 from labcat.checks.disk import DiskCheck
 from labcat.checks.docker import DockerCheck, docker_reachable
 from labcat.checks.http import HttpCheck
+from labcat.checks.jellyfin import JellyfinCheck
 from labcat.checks.ping import PingCheck
 from labcat.checks.pm2 import Pm2Check, pm2_available
 from labcat.checks.raid import RaidCheck, has_arrays
@@ -59,6 +60,7 @@ def build_checks(config: Config) -> list[Check]:
     checks += [TcpCheck(c) for c in cfg.tcp]
     checks += [PingCheck(c) for c in cfg.ping]
     checks += [CommandCheck(c) for c in cfg.command]
+    checks += [JellyfinCheck(c) for c in cfg.jellyfin]
     if cfg.minecraft:
         try:
             from labcat.checks.minecraft import MinecraftCheck

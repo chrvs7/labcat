@@ -155,6 +155,15 @@ class MinecraftConfig(Model):
     timeout: float = Field(default=5, gt=0)
 
 
+class JellyfinConfig(Model):
+    name: str
+    url: str
+    # Optional. With a key, failed scheduled tasks (like library scans) alert too.
+    api_key: str | None = None
+    interval: int = Field(default=300, ge=5)
+    timeout: float = Field(default=10, gt=0)
+
+
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
     system: SystemConfig = Field(default_factory=SystemConfig)
@@ -168,11 +177,12 @@ class ChecksConfig(Model):
     ping: list[PingConfig] = Field(default_factory=list)
     command: list[CommandConfig] = Field(default_factory=list)
     minecraft: list[MinecraftConfig] = Field(default_factory=list)
+    jellyfin: list[JellyfinConfig] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def unique_names(self) -> Self:
         # Names become alert keys, so two checks sharing one would share state.
-        for kind in ("http", "tcp", "ping", "command", "minecraft"):
+        for kind in ("http", "tcp", "ping", "command", "minecraft", "jellyfin"):
             names = [item.name for item in getattr(self, kind)]
             dupes = sorted({n for n in names if names.count(n) > 1})
             if dupes:

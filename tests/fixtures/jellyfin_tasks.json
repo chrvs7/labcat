@@ -1,0 +1,104 @@
+[
+  {
+    "Name": "Clean Log Directory",
+    "State": "Idle",
+    "Id": "1c8ede62c521bea0bf851344f5b8ca40",
+    "LastExecutionResult": {
+      "StartTimeUtc": "2026-12-06T23:54:34.5036064Z",
+      "EndTimeUtc": "2026-12-06T23:54:34.5038093Z",
+      "Status": "Completed",
+      "Name": "Clean Log Directory",
+      "Key": "CleanLogFiles",
+      "Id": "1c8ede62c521bea0bf851344f5b8ca40"
+    },
+    "Triggers": [
+      {
+        "Type": "IntervalTrigger",
+        "IntervalTicks": 864000000000
+      }
+    ],
+    "Description": "Deletes log files that are more than 3 days old.",
+    "Category": "Maintenance",
+    "IsHidden": false,
+    "Key": "CleanLogFiles"
+  },
+  {
+    "Name": "Keyframe Extractor",
+    "State": "Idle",
+    "Id": "f302d80f31bcacf76f979d277d448581",
+    "Triggers": [],
+    "Description": "Extracts keyframes from video files to create more precise HLS playlists. This task may run for a long time.",
+    "Category": "Library",
+    "IsHidden": false,
+    "Key": "KeyframeExtraction"
+  },
+  {
+    "Name": "Optimize database",
+    "State": "Idle",
+    "Id": "31de9ce83b9223d338c77b1a635e144b",
+    "LastExecutionResult": {
+      "StartTimeUtc": "2026-12-08T16:14:21.3783788Z",
+      "EndTimeUtc": "2026-12-08T16:14:21.4658834Z",
+      "Status": "Completed",
+      "Name": "Optimize database",
+      "Key": "OptimizeDatabaseTask",
+      "Id": "31de9ce83b9223d338c77b1a635e144b"
+    },
+    "Triggers": [
+      {
+        "Type": "IntervalTrigger",
+        "IntervalTicks": 216000000000
+      }
+    ],
+    "Description": "Compacts database and truncates free space. Running this task after scanning the library or doing other changes that imply database modifications might improve performance.",
+    "Category": "Maintenance",
+    "IsHidden": false,
+    "Key": "OptimizeDatabaseTask"
+  },
+  {
+    "Name": "Refresh People",
+    "State": "Idle",
+    "Id": "866456ed0d44e15468124ce33d85961e",
+    "LastExecutionResult": {
+      "StartTimeUtc": "2026-12-05T23:39:21.3913468Z",
+      "EndTimeUtc": "2026-12-05T23:39:23.5130673Z",
+      "Status": "Completed",
+      "Name": "Refresh People",
+      "Key": "RefreshPeople",
+      "Id": "866456ed0d44e15468124ce33d85961e"
+    },
+    "Triggers": [
+      {
+        "Type": "IntervalTrigger",
+        "IntervalTicks": 6048000000000
+      }
+    ],
+    "Description": "Updates metadata for actors and directors in your media library.",
+    "Category": "Library",
+    "IsHidden": false,
+    "Key": "RefreshPeople"
+  },
+  {
+    "Name": "Scan Media Library",
+    "State": "Idle",
+    "Id": "7738148ffcd07979c7ceb148e06b3aed",
+    "LastExecutionResult": {
+      "StartTimeUtc": "2026-12-08T10:12:19.3763444Z",
+      "EndTimeUtc": "2026-12-08T10:12:25.6138953Z",
+      "Status": "Completed",
+      "Name": "Scan Media Library",
+      "Key": "RefreshLibrary",
+      "Id": "7738148ffcd07979c7ceb148e06b3aed"
+    },
+    "Triggers": [
+      {
+        "Type": "IntervalTrigger",
+        "IntervalTicks": 432000000000
+      }
+    ],
+    "Description": "Scans your media library for new files and refreshes metadata.",
+    "Category": "Library",
+    "IsHidden": false,
+    "Key": "RefreshLibrary"
+  }
+]
