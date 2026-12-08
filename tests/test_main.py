@@ -33,7 +33,8 @@ async def test_alerts_still_go_out_when_history_fails(
     crit = CheckResult("raid.md0", Status.CRIT, None, "raid md0 is inactive")
     await agent.handle(Raid(), [crit])
     await agent.store.close()
-    assert inbox.messages == ["[homelab] CRIT raid md0 is inactive"]
+    assert inbox.titles == ["CRIT raid md0"]
+    assert inbox.messages == ["is inactive\n(homelab)"]
     assert "could not write history" in caplog.text
 
 

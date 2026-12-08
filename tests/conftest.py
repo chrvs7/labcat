@@ -10,6 +10,7 @@ class Inbox:
     def __init__(self, port: int) -> None:
         self.port = port
         self.messages: list[str] = []
+        self.titles: list[str] = []
 
     def url(self, path: str = "hook") -> str:
         return f"json://127.0.0.1:{self.port}/{path}"
@@ -23,7 +24,9 @@ def inbox() -> Iterator[Inbox]:
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
             body = self.rfile.read(int(self.headers["Content-Length"]))
-            box.messages.append(json.loads(body)["message"])
+            payload = json.loads(body)
+            box.titles.append(payload["title"])
+            box.messages.append(payload["message"])
             self.send_response(200)
             self.end_headers()
 

@@ -33,9 +33,9 @@ def test_count_restarts_survives_counter_reset() -> None:
 
 async def test_quiet_week(store: Store) -> None:
     await store.record([result("disk./", 0, 50.0), result("disk./", 100, 52.5)])
-    text = await build_summary(store, "homelab", T0, NOW, timedelta(days=12, hours=4))
+    text = await build_summary(store, T0, NOW, timedelta(days=12, hours=4))
     assert text == (
-        "[homelab] summary for the last 7d\n"
+        "summary for the last 7d\n"
         "host up 12d4h\n"
         "alerts: 0 opened\n"
         "restarts: none\n"
@@ -61,7 +61,7 @@ async def test_busy_week(store: Store) -> None:
     for alert in engine.process("raid", [result("raid.md0", 10, 1, Status.CRIT)]):
         await store.record_alert(alert)
 
-    text = await build_summary(store, "homelab", T0, NOW, timedelta(hours=30))
+    text = await build_summary(store, T0, NOW, timedelta(hours=30))
     assert text.splitlines()[1:] == [
         "host up 1d6h",
         "alerts: 1 opened, still open: raid md0",

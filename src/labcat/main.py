@@ -24,10 +24,10 @@ from labcat.checks.tcp import TcpCheck
 from labcat.checks.wireguard import WireguardCheck, wg_available
 from labcat.config import Config, Enabled
 from labcat.cron import Cron
-from labcat.notify.notifier import Notifier
+from labcat.notify.notifier import Note, Notifier
 from labcat.plugins import load_plugins
 from labcat.scheduler import Scheduler
-from labcat.state import StateEngine
+from labcat.state import StateEngine, label
 from labcat.store import Store
 from labcat.summary import build_summary
 
@@ -106,7 +106,13 @@ class Agent:
         alerts = self.state.process(check.name, results)
         for alert in alerts:
             log.warning("alert: %s", alert.text)
-            await self.notifier.send(alert.text, alert.route_status)
+            note = Note(
+                title=f"{alert.status} {label(alert.key)}",
+                body=alert.detail,
+                host=self.config.host_name,
+                color=alert.status,
+            )
+            await self.notifier.send(note, alert.route_status)
         if self.store is None:
             return
         # don't let a full disk stop alerts
@@ -149,13 +155,15 @@ class Agent:
             since = cron.previous(now) or now - timedelta(days=7)
             uptime = utcnow() - datetime.fromtimestamp(psutil.boot_time()).astimezone()
             try:
-                text = await build_summary(store, self.config.host_name, since, now, uptime)
+                text = await build_summary(store, since, now, uptime)
             except sqlite3.Error as e:
                 log.error("could not build summary: %s", e)
                 continue
             log.info("sending summary")
             # route as warn so crit-only targets skip it
-            await self.notifier.send(text, Status.WARN)
+            title, _, body = text.partition("\n")
+            note = Note(title=title, body=body, host=self.config.host_name)
+            await self.notifier.send(note, Status.WARN)
 
     async def run(self) -> None:
         checks = build_checks(self.config)

@@ -17,7 +17,7 @@ def test_test_notify(tmp_path: Path, inbox: Inbox, capsys: pytest.CaptureFixture
     config = tmp_path / "config.yaml"
     config.write_text(f"host_name: homelab\nnotify:\n  targets:\n    - url: {inbox.url()}\n")
     assert main(["-c", str(config), "test-notify"]) == 0
-    assert inbox.messages == ["[homelab] OK test message from labcat"]
+    assert inbox.titles == ["test message"]
     assert "sent" in capsys.readouterr().out
 
 

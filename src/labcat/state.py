@@ -18,6 +18,8 @@ class Alert:
     # recoveries go wherever the worst alert went
     route_status: Status
     text: str
+    # text without the host, status and name, for titled messages
+    detail: str
     opened_at: datetime
     timestamp: datetime
 
@@ -123,14 +125,18 @@ class StateEngine:
         track.last_sent = now
         assert track.opened_at is not None
         text = f"[{self.host}] {result.status} {result.message}"
+        detail = result.message.removeprefix(f"{label(result.check)} ")
         if kind == "repeat":
-            text += f" (ongoing {format_duration(now - track.opened_at)})"
+            ongoing = format_duration(now - track.opened_at)
+            text += f" (ongoing {ongoing})"
+            detail += f"\nstill going after {ongoing}"
         return Alert(
             key=result.check,
             kind=kind,
             status=result.status,
             route_status=result.status,
             text=text,
+            detail=detail,
             opened_at=track.opened_at,
             timestamp=now,
         )
@@ -143,12 +149,14 @@ class StateEngine:
 
     def _close(self, key: str, track: _Track, now: datetime, verb: str) -> Alert:
         assert track.opened_at is not None
+        took = format_duration(now - track.opened_at)
         return Alert(
             key=key,
             kind="recover",
             status=Status.OK,
             route_status=track.peak,
-            text=f"[{self.host}] OK {label(key)} {verb} {format_duration(now - track.opened_at)}",
+            text=f"[{self.host}] OK {label(key)} {verb} {took}",
+            detail=f"{verb} {took}",
             opened_at=track.opened_at,
             timestamp=now,
         )

@@ -14,10 +14,8 @@ def count_restarts(totals: list[float]) -> int:
     return int(sum(b - a if b >= a else b for a, b in pairwise(totals)))
 
 
-async def build_summary(
-    store: Store, host: str, since: datetime, now: datetime, uptime: timedelta
-) -> str:
-    lines = [f"[{host}] summary for the last {format_duration(now - since)}"]
+async def build_summary(store: Store, since: datetime, now: datetime, uptime: timedelta) -> str:
+    lines = [f"summary for the last {format_duration(now - since)}"]
     lines.append(f"host up {format_duration(uptime)}")
 
     incidents = await store.incidents(since)

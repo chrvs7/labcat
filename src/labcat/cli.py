@@ -9,7 +9,7 @@ from labcat import __version__
 from labcat.config import Config, ConfigError, load_config
 from labcat.discovery import discover, render
 from labcat.main import Agent, build_checks
-from labcat.notify.notifier import Notifier
+from labcat.notify.notifier import Note, Notifier
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -58,7 +58,12 @@ def main(argv: list[str] | None = None) -> int:
 
 async def test_notify(config: Config) -> int:
     notifier = Notifier(config.notify.targets)
-    results = await notifier.send_to_all(f"[{config.host_name}] OK test message from labcat")
+    note = Note(
+        title="test message",
+        body="labcat can reach this target. alerts will look like this one.",
+        host=config.host_name,
+    )
+    results = await notifier.send_to_all(note)
     if not results:
         print("no notify targets configured")
         return 1
