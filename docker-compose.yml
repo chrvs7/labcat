@@ -5,12 +5,24 @@ services:
     restart: unless-stopped
     environment:
       DOCKER_HOST: tcp://docker-proxy:2375
+      # The summary cron runs in this time zone.
+      TZ: ${TZ:-UTC}
     env_file:
       - path: .env
         required: false
     volumes:
       - ./config.yaml:/config/config.yaml:ro
       - labcat-data:/data
+      # So the disk check sees the host's filesystems. In config.yaml, list
+      # them under /host, e.g. mounts: [/host, /host/mnt/media]
+      - /:/host:ro,rslave
+    cap_drop: [ALL]
+    # For the smart check, uncomment and list your drives. NVMe drives also
+    # need SYS_ADMIN, because reading their health log is an admin command.
+    # cap_add: [SYS_RAWIO]
+    # devices:
+    #   - /dev/sda
+    #   - /dev/sdb
     depends_on:
       - docker-proxy
 
