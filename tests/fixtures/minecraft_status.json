@@ -1,0 +1,17 @@
+{
+  "latency": 0.25,
+  "raw": {
+    "description": {
+      "text": "A Minecraft Server"
+    },
+    "players": {
+      "max": 20,
+      "online": 0
+    },
+    "version": {
+      "name": "26.3",
+      "protocol": 777
+    },
+    "enforcesSecureChat": true
+  }
+}

@@ -19,7 +19,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+minecraft = ["mcstatus>=11"]
 dev = [
+    "mcstatus>=11",
     "mypy",
     "pre-commit",
     "pytest",

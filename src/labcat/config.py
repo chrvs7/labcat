@@ -147,6 +147,14 @@ class CommandConfig(Model):
     timeout: float = Field(default=30, gt=0)
 
 
+class MinecraftConfig(Model):
+    name: str
+    host: str
+    port: int = Field(default=25565, ge=1, le=65535)
+    interval: int = Field(default=60, ge=5)
+    timeout: float = Field(default=5, gt=0)
+
+
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
     system: SystemConfig = Field(default_factory=SystemConfig)
@@ -159,11 +167,12 @@ class ChecksConfig(Model):
     tcp: list[TcpConfig] = Field(default_factory=list)
     ping: list[PingConfig] = Field(default_factory=list)
     command: list[CommandConfig] = Field(default_factory=list)
+    minecraft: list[MinecraftConfig] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def unique_names(self) -> Self:
         # Names become alert keys, so two checks sharing one would share state.
-        for kind in ("http", "tcp", "ping", "command"):
+        for kind in ("http", "tcp", "ping", "command", "minecraft"):
             names = [item.name for item in getattr(self, kind)]
             dupes = sorted({n for n in names if names.count(n) > 1})
             if dupes:

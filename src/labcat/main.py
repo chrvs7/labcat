@@ -59,6 +59,13 @@ def build_checks(config: Config) -> list[Check]:
     checks += [TcpCheck(c) for c in cfg.tcp]
     checks += [PingCheck(c) for c in cfg.ping]
     checks += [CommandCheck(c) for c in cfg.command]
+    if cfg.minecraft:
+        try:
+            from labcat.checks.minecraft import MinecraftCheck
+        except ImportError:
+            log.error("skipping minecraft checks: install labcat[minecraft] for them")
+        else:
+            checks += [MinecraftCheck(c) for c in cfg.minecraft]
     return checks
 
 
