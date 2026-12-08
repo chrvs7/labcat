@@ -79,3 +79,11 @@ def test_summary_needs_history(tmp_path: Path) -> None:
     text = "history:\n  enabled: false\nnotify:\n  summary:\n    enabled: true\n"
     with pytest.raises(ConfigError, match="history must be enabled"):
         load_config(write(tmp_path, text))
+
+
+def test_example_config_loads(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DISCORD_WEBHOOK_URL", "discord://1/token")
+    monkeypatch.setenv("NTFY_URL", "ntfy://alerts")
+    config = load_config(Path(__file__).parent.parent / "config.example.yaml")
+    assert [t.min_severity for t in config.notify.targets] == ["warn", "crit"]
+    assert config.checks.tcp[0].port == 25565

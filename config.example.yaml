@@ -1,0 +1,40 @@
+# Copy to config.yaml and change what you need. Everything here is optional;
+# docs/config.md lists every key and its default.
+host_name: homelab
+
+notify:
+  targets:
+    # Any Apprise URL works. Keep the real ones in .env, not here.
+    - url: ${DISCORD_WEBHOOK_URL}
+      min_severity: warn
+    - url: ${NTFY_URL}
+      min_severity: crit
+  cooldown_minutes: 30
+  fail_threshold: 2
+  summary:
+    enabled: true
+    cron: "0 18 * * SUN"
+
+checks:
+  disk:
+    enabled: true
+    mounts: auto
+    warn: 80
+    crit: 90
+  raid:
+    enabled: auto
+  smart:
+    enabled: auto
+    devices: auto
+  docker:
+    enabled: auto
+    watch: all
+    restart_alert: 3 # alert at 3+ restarts per hour
+  http:
+    - name: jellyfin
+      url: http://localhost:8096/health
+      expect_status: 200
+  tcp:
+    - name: minecraft-port
+      host: localhost
+      port: 25565
