@@ -110,6 +110,14 @@ class Pm2Config(Model):
     restart_alert: int = Field(default=3, ge=1)
 
 
+class TailscaleConfig(Model):
+    enabled: Enabled = "auto"
+    interval: int = Field(default=120, ge=5)
+    # Peers (by hostname) that should always be online.
+    peers: list[str] = Field(default_factory=list)
+    key_expiry_days: int = Field(default=14, ge=0)
+
+
 class HttpConfig(Model):
     name: str
     url: str
@@ -172,6 +180,7 @@ class ChecksConfig(Model):
     docker: DockerConfig = Field(default_factory=DockerConfig)
     pm2: Pm2Config = Field(default_factory=Pm2Config)
     systemd: SystemdConfig = Field(default_factory=SystemdConfig)
+    tailscale: TailscaleConfig = Field(default_factory=TailscaleConfig)
     http: list[HttpConfig] = Field(default_factory=list)
     tcp: list[TcpConfig] = Field(default_factory=list)
     ping: list[PingConfig] = Field(default_factory=list)

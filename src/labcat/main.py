@@ -14,6 +14,7 @@ from labcat.checks.raid import RaidCheck, has_arrays
 from labcat.checks.smart import SmartCheck, smartctl_available
 from labcat.checks.system import SystemCheck
 from labcat.checks.systemd import SystemdCheck, systemd_available
+from labcat.checks.tailscale import TailscaleCheck, tailscale_available
 from labcat.checks.tcp import TcpCheck
 from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
@@ -56,6 +57,9 @@ def build_checks(config: Config) -> list[Check]:
         checks.append(Pm2Check(pm2))
     if wanted("systemd", cfg.systemd.enabled, systemd_available, "systemd isn't running"):
         checks.append(SystemdCheck(cfg.systemd))
+    ts = cfg.tailscale
+    if wanted("tailscale", ts.enabled, tailscale_available, "tailscale not installed"):
+        checks.append(TailscaleCheck(ts))
     checks += [HttpCheck(c) for c in cfg.http]
     checks += [TcpCheck(c) for c in cfg.tcp]
     checks += [PingCheck(c) for c in cfg.ping]

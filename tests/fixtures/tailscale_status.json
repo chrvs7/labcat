@@ -1,0 +1,72 @@
+{
+  "Version": "1.104.6-t3b273a64c-gdf9d2ed85",
+  "BackendState": "Running",
+  "Health": [],
+  "MagicDNSSuffix": "tail0000.ts.net",
+  "Self": {
+    "ID": "n1",
+    "HostName": "homelab",
+    "DNSName": "homelab.tail0000.ts.net.",
+    "OS": "linux",
+    "TailscaleIPs": [
+      "100.64.0.1"
+    ],
+    "Online": true,
+    "Active": false,
+    "LastSeen": "0001-01-01T00:00:00Z",
+    "KeyExpiry": "2027-02-07T19:26:51Z",
+    "ExitNode": false,
+    "Relay": "nyc",
+    "CurAddr": ""
+  },
+  "Peer": {
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000000": {
+      "ID": "n2",
+      "HostName": "phone",
+      "DNSName": "phone.tail0000.ts.net.",
+      "OS": "iOS",
+      "TailscaleIPs": [
+        "100.64.0.2"
+      ],
+      "Online": true,
+      "Active": false,
+      "LastSeen": "0001-01-01T00:00:00Z",
+      "KeyExpiry": "2027-02-07T19:27:36Z",
+      "ExitNode": false,
+      "Relay": "ord",
+      "CurAddr": ""
+    },
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000001": {
+      "ID": "n3",
+      "HostName": "laptop",
+      "DNSName": "laptop.tail0000.ts.net.",
+      "OS": "linux",
+      "TailscaleIPs": [
+        "100.64.0.3"
+      ],
+      "Online": false,
+      "Active": false,
+      "LastSeen": "2026-12-08T16:21:02.1Z",
+      "KeyExpiry": "2027-03-01T17:30:13Z",
+      "ExitNode": false,
+      "Relay": "nyc",
+      "CurAddr": ""
+    },
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000002": {
+      "ID": "n4",
+      "HostName": "desktop",
+      "DNSName": "desktop.tail0000.ts.net.",
+      "OS": "windows",
+      "TailscaleIPs": [
+        "100.64.0.4"
+      ],
+      "Online": true,
+      "Active": true,
+      "LastSeen": "0001-01-01T00:00:00Z",
+      "KeyExpiry": "2027-02-07T00:49:44Z",
+      "ExitNode": false,
+      "Relay": "nyc",
+      "CurAddr": "192.0.2.4:41641"
+    }
+  }
+}
