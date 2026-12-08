@@ -1,0 +1,192 @@
+{
+  "containers": [
+    {
+      "Id": "00ababababababababababababababababababababababababababababababab",
+      "Names": [
+        "/labcat-test-stopped"
+      ],
+      "State": "exited",
+      "Status": "Exited (137) 50 seconds ago"
+    },
+    {
+      "Id": "01ababababababababababababababababababababababababababababababab",
+      "Names": [
+        "/labcat-test-crashloop"
+      ],
+      "State": "restarting",
+      "Status": "Restarting (1) 25 seconds ago"
+    },
+    {
+      "Id": "02ababababababababababababababababababababababababababababababab",
+      "Names": [
+        "/labcat-test-unhealthy"
+      ],
+      "State": "running",
+      "Status": "Up 52 seconds (unhealthy)"
+    },
+    {
+      "Id": "04ababababababababababababababababababababababababababababababab",
+      "Names": [
+        "/gluetun"
+      ],
+      "State": "running",
+      "Status": "Up 18 hours (healthy)"
+    },
+    {
+      "Id": "06ababababababababababababababababababababababababababababababab",
+      "Names": [
+        "/jellyfin"
+      ],
+      "State": "running",
+      "Status": "Up 18 hours"
+    }
+  ],
+  "inspect": {
+    "00ababababababababababababababababababababababababababababababab": {
+      "Id": "00ababababababababababababababababababababababababababababababab",
+      "Name": "/labcat-test-stopped",
+      "RestartCount": 0,
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "ExitCode": 137,
+        "StartedAt": "2026-12-08T16:11:08.44777092Z",
+        "FinishedAt": "2026-12-08T16:11:09.546019009Z"
+      },
+      "HostConfig": {
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        }
+      }
+    },
+    "01ababababababababababababababababababababababababababababababab": {
+      "Id": "01ababababababababababababababababababababababababababababababab",
+      "Name": "/labcat-test-crashloop",
+      "RestartCount": 10,
+      "State": {
+        "Status": "restarting",
+        "Running": true,
+        "Paused": false,
+        "Restarting": true,
+        "OOMKilled": false,
+        "Dead": false,
+        "ExitCode": 1,
+        "StartedAt": "2026-12-08T16:12:00.257583243Z",
+        "FinishedAt": "2026-12-08T16:12:00.329550086Z"
+      },
+      "HostConfig": {
+        "RestartPolicy": {
+          "Name": "unless-stopped",
+          "MaximumRetryCount": 0
+        }
+      }
+    },
+    "02ababababababababababababababababababababababababababababababab": {
+      "Id": "02ababababababababababababababababababababababababababababababab",
+      "Name": "/labcat-test-unhealthy",
+      "RestartCount": 0,
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "ExitCode": 0,
+        "StartedAt": "2026-12-08T16:11:08.19698763Z",
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "Health": {
+          "Status": "unhealthy",
+          "FailingStreak": 10,
+          "Log": [
+            {
+              "Start": "2026-12-08T11:11:53.464025623-05:00",
+              "End": "2026-12-08T11:11:53.48601889-05:00",
+              "ExitCode": 1,
+              "Output": ""
+            },
+            {
+              "Start": "2026-12-08T11:11:58.48706336-05:00",
+              "End": "2026-12-08T11:11:58.510256154-05:00",
+              "ExitCode": 1,
+              "Output": ""
+            }
+          ]
+        }
+      },
+      "HostConfig": {
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        }
+      }
+    },
+    "04ababababababababababababababababababababababababababababababab": {
+      "Id": "04ababababababababababababababababababababababababababababababab",
+      "Name": "/gluetun",
+      "RestartCount": 0,
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "ExitCode": 0,
+        "StartedAt": "2026-12-07T22:11:24.238283594Z",
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "Health": {
+          "Status": "healthy",
+          "FailingStreak": 0,
+          "Log": [
+            {
+              "Start": "2026-12-08T11:11:52.543719513-05:00",
+              "End": "2026-12-08T11:11:52.578938426-05:00",
+              "ExitCode": 0,
+              "Output": ""
+            },
+            {
+              "Start": "2026-12-08T11:11:57.579318274-05:00",
+              "End": "2026-12-08T11:11:57.613751138-05:00",
+              "ExitCode": 0,
+              "Output": ""
+            }
+          ]
+        }
+      },
+      "HostConfig": {
+        "RestartPolicy": {
+          "Name": "unless-stopped",
+          "MaximumRetryCount": 0
+        }
+      }
+    },
+    "06ababababababababababababababababababababababababababababababab": {
+      "Id": "06ababababababababababababababababababababababababababababababab",
+      "Name": "/jellyfin",
+      "RestartCount": 0,
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "ExitCode": 0,
+        "StartedAt": "2026-12-07T22:11:16.626305853Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "HostConfig": {
+        "RestartPolicy": {
+          "Name": "unless-stopped",
+          "MaximumRetryCount": 0
+        }
+      }
+    }
+  }
+}

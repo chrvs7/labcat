@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from labcat.checks.base import Check, CheckResult
 from labcat.checks.disk import DiskCheck
+from labcat.checks.docker import DockerCheck, docker_reachable
 from labcat.checks.raid import RaidCheck, has_arrays
 from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
@@ -29,6 +30,14 @@ def build_checks(config: Config) -> list[Check]:
         checks.append(DiskCheck(cfg.disk))
     if wanted("raid", cfg.raid.enabled, has_arrays, "no md arrays in /proc/mdstat"):
         checks.append(RaidCheck(cfg.raid))
+    docker = cfg.docker
+    if wanted(
+        "docker",
+        docker.enabled,
+        lambda: docker_reachable(docker.host),
+        f"{docker.host} not reachable",
+    ):
+        checks.append(DockerCheck(docker))
     return checks
 
 

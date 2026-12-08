@@ -52,9 +52,20 @@ class RaidConfig(Model):
     interval: int = Field(default=60, ge=5)
 
 
+class DockerConfig(Model):
+    enabled: Enabled = "auto"
+    interval: int = Field(default=60, ge=5)
+    host: str = "unix:///var/run/docker.sock"
+    watch: Literal["all"] | list[str] = "all"
+    ignore: list[str] = Field(default_factory=list)
+    restart_alert: int = Field(default=3, ge=1)
+    unhealthy_minutes: int = Field(default=5, ge=0)
+
+
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
     raid: RaidConfig = Field(default_factory=RaidConfig)
+    docker: DockerConfig = Field(default_factory=DockerConfig)
 
 
 class Config(Model):
