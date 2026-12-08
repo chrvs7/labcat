@@ -36,6 +36,12 @@ class NotifyConfig(Model):
     summary: SummaryConfig = Field(default_factory=SummaryConfig)
 
 
+class HistoryConfig(Model):
+    enabled: bool = True
+    path: Path = Path("labcat.db")
+    retention_days: int = Field(default=30, ge=1)
+
+
 Enabled = bool | Literal["auto"]
 
 
@@ -218,6 +224,7 @@ class ChecksConfig(Model):
 class Config(Model):
     host_name: str = Field(default_factory=socket.gethostname)
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
+    history: HistoryConfig = Field(default_factory=HistoryConfig)
     checks: ChecksConfig = Field(default_factory=ChecksConfig)
 
 

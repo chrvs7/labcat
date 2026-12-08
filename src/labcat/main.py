@@ -1,8 +1,10 @@
+import asyncio
 import logging
+import sqlite3
 from collections.abc import Callable
 from datetime import timedelta
 
-from labcat.checks.base import Check, CheckResult
+from labcat.checks.base import Check, CheckResult, utcnow
 from labcat.checks.command import CommandCheck
 from labcat.checks.disk import DiskCheck
 from labcat.checks.docker import DockerCheck, docker_reachable
@@ -21,6 +23,7 @@ from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
 from labcat.scheduler import Scheduler
 from labcat.state import StateEngine
+from labcat.store import Store
 
 log = logging.getLogger(__name__)
 
@@ -78,9 +81,13 @@ def build_checks(config: Config) -> list[Check]:
     return checks
 
 
+PRUNE_EVERY = timedelta(hours=6)
+
+
 class Agent:
     def __init__(self, config: Config) -> None:
         self.config = config
+        self.store: Store | None = None
         self.notifier = Notifier(config.notify.targets)
         self.state = StateEngine(
             config.host_name,
@@ -89,9 +96,30 @@ class Agent:
         )
 
     async def handle(self, check: Check, results: list[CheckResult]) -> None:
-        for alert in self.state.process(check.name, results):
+        alerts = self.state.process(check.name, results)
+        for alert in alerts:
             log.warning("alert: %s", alert.text)
             await self.notifier.send(alert.text, alert.route_status)
+        if self.store is None:
+            return
+        # A full disk is exactly when alerts matter most, so failing to write
+        # history must not stop them.
+        try:
+            await self.store.record(results)
+            for alert in alerts:
+                await self.store.record_alert(alert)
+        except sqlite3.Error as e:
+            log.error("could not write history: %s", e)
+
+    async def prune_loop(self, store: Store) -> None:
+        keep = timedelta(days=self.config.history.retention_days)
+        while True:
+            try:
+                removed = await store.prune(utcnow() - keep)
+                log.info("pruned %d results older than %d days", removed, keep.days)
+            except sqlite3.Error as e:
+                log.error("could not prune history: %s", e)
+            await asyncio.sleep(PRUNE_EVERY.total_seconds())
 
     async def run(self) -> None:
         checks = build_checks(self.config)
@@ -99,4 +127,13 @@ class Agent:
             log.warning("no checks enabled, nothing to do")
             return
         log.info("running %d checks: %s", len(checks), ", ".join(c.name for c in checks))
-        await Scheduler(checks, self.handle).run()
+        if not self.config.history.enabled:
+            await Scheduler(checks, self.handle).run()
+            return
+        self.store = await Store.open(self.config.history.path)
+        try:
+            async with asyncio.TaskGroup() as group:
+                group.create_task(Scheduler(checks, self.handle).run())
+                group.create_task(self.prune_loop(self.store))
+        finally:
+            await self.store.close()
