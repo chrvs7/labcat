@@ -13,10 +13,12 @@ class Completed:
     stderr: str
 
 
-async def run_command(argv: list[str], timeout: float) -> Completed:
+async def run_command(
+    argv: list[str], timeout: float, env: dict[str, str] | None = None
+) -> Completed:
     try:
         proc = await asyncio.create_subprocess_exec(
-            *argv, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            *argv, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, env=env
         )
     except FileNotFoundError:
         raise CommandError(f"{argv[0]} not found") from None

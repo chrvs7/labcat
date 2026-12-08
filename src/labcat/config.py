@@ -134,6 +134,9 @@ class Pm2Config(Model):
     interval: int = Field(default=60, ge=5)
     # Under nvm, pm2 usually isn't on the PATH a systemd service gets.
     bin: str = "pm2"
+    # pm2 keeps one daemon per user. When labcat runs as root (for smart and
+    # wireguard), set this to the user whose pm2 you want to watch.
+    user: str | None = None
     watch: Literal["all"] | list[str] = "all"
     ignore: list[str] = Field(default_factory=list)
     restart_alert: int = Field(default=3, ge=1)

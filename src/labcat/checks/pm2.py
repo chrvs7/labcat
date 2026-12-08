@@ -1,4 +1,6 @@
 import json
+import os
+import pwd
 import shutil
 from datetime import datetime
 from typing import Any
@@ -21,6 +23,20 @@ def parse_jlist(text: str) -> list[dict[str, Any]]:
     return apps
 
 
+def pm2_command(config: Pm2Config) -> tuple[list[str], dict[str, str]]:
+    env = dict(os.environ)
+    # nvm's pm2 starts with "#!/usr/bin/env node", and node lives next to it.
+    bin_dir = os.path.dirname(config.bin)
+    if bin_dir:
+        env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
+    argv = [config.bin, "jlist"]
+    if config.user:
+        # pm2 finds its daemon through $HOME/.pm2, so HOME has to be theirs.
+        env["HOME"] = pwd.getpwnam(config.user).pw_dir
+        argv = ["runuser", "-u", config.user, "--", *argv]
+    return argv, env
+
+
 def pm2_available(bin: str) -> bool:
     return shutil.which(bin) is not None
 
@@ -36,7 +52,11 @@ class Pm2Check(Check):
 
     async def run(self) -> list[CheckResult]:
         try:
-            done = await run_command([self.config.bin, "jlist"], TIMEOUT)
+            argv, env = pm2_command(self.config)
+            done = await run_command(argv, TIMEOUT, env)
+        except KeyError:
+            msg = f"pm2 user {self.config.user} doesn't exist"
+            return [CheckResult("pm2", Status.UNKNOWN, None, msg)]
         except CommandError as e:
             return [CheckResult("pm2", Status.UNKNOWN, None, str(e))]
         if done.returncode:

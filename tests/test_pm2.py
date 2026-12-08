@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Any
 
 from labcat.checks.base import Status
-from labcat.checks.pm2 import Pm2Check, parse_jlist
+from labcat.checks.pm2 import Pm2Check, parse_jlist, pm2_command
 from labcat.config import Pm2Config
 
 JLIST = (Path(__file__).parent / "fixtures" / "pm2_jlist.json").read_text()
@@ -84,3 +84,29 @@ async def test_garbage_output_is_unknown(tmp_path: Path) -> None:
     bin = fake_pm2(tmp_path, "echo not json")
     [result] = await Pm2Check(Pm2Config(bin=bin)).run()
     assert (result.status, result.message) == (Status.UNKNOWN, "pm2 jlist didn't return JSON")
+
+
+async def test_node_next_to_pm2_is_found(tmp_path: Path) -> None:
+    # Like nvm: pm2 needs a node that only lives in pm2's own directory.
+    (tmp_path / "out.json").write_text(JLIST)
+    node = tmp_path / "fakenode"
+    node.write_text(f"#!/bin/sh\ncat {tmp_path / 'out.json'}\n")
+    node.chmod(0o755)
+    bin = fake_pm2(tmp_path, "exec fakenode")
+    results = await Pm2Check(Pm2Config(bin=bin)).run()
+    assert len(results) == 4
+
+
+def test_runs_as_another_user() -> None:
+    argv, env = pm2_command(Pm2Config(bin="/opt/node/bin/pm2", user="root"))
+    assert argv == ["runuser", "-u", "root", "--", "/opt/node/bin/pm2", "jlist"]
+    assert env["HOME"] == "/root"
+    assert env["PATH"].startswith("/opt/node/bin:")
+
+
+async def test_unknown_user() -> None:
+    [result] = await Pm2Check(Pm2Config(user="no-such-user-here")).run()
+    assert (result.status, result.message) == (
+        Status.UNKNOWN,
+        "pm2 user no-such-user-here doesn't exist",
+    )
