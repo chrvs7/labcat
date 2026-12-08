@@ -5,8 +5,6 @@ wrong. I built it because pm2, Docker and systemd restart crashed things
 quietly, give up on crash loops without telling anyone, and nothing was
 watching my disks, RAID array or drive health until something actually broke.
 
-It only sends alerts. It never restarts or changes anything on the host.
-
 ## Running it
 
 ```sh
