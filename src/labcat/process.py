@@ -29,7 +29,7 @@ async def run_command(
     except TimeoutError:
         raise CommandError(f"{argv[0]} timed out after {timeout:g}s") from None
     finally:
-        # Also covers the scheduler cancelling us: never leave the child running.
+        # also runs on cancel, don't leave the child behind
         if proc.returncode is None:
             proc.kill()
             await proc.wait()

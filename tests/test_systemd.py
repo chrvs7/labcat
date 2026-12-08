@@ -63,7 +63,7 @@ def test_restart_loop() -> None:
 
 @pytest.fixture
 def systemctl(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Puts a fake systemctl first on PATH that answers from saved output."""
+    # fake systemctl on PATH that answers from saved output
     script = tmp_path / "systemctl"
     script.write_text(
         "#!/bin/sh\n"
@@ -82,8 +82,7 @@ async def test_failed_unit_recovers(systemctl: Path) -> None:
     first = await check.run()
     assert [r.status for r in first] == [Status.CRIT, Status.CRIT]
 
-    # After `systemctl reset-failed` and a restart, the units drop out of the
-    # failed list but should still get one OK result each.
+    # after reset-failed they leave the list but still get one OK
     (systemctl / "failed.txt").write_text("")
     show = (systemctl / "show.txt").read_text().replace("ActiveState=failed", "ActiveState=active")
     (systemctl / "show.txt").write_text(show)

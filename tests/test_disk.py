@@ -9,8 +9,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 def test_discover_skips_pseudo_loop_and_readonly(monkeypatch: object) -> None:
     mounts = discover_mounts(FIXTURES / "proc_mounts.txt")
-    # Only directories that exist on the test machine survive the isdir check,
-    # so compare against the ones that are real filesystems in the fixture.
+    # only dirs that exist here pass the isdir check
     assert "/" in mounts
     assert not any(m.startswith("/snap") for m in mounts)
     assert not any(

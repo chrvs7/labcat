@@ -119,7 +119,7 @@ def test_vanished_key_kept_when_check_partly_unknown() -> None:
     eng.process("docker", [CheckResult("docker.old", Status.CRIT, None, "docker old exited", T0)])
     down = CheckResult("docker", Status.UNKNOWN, None, "docker api unreachable", T0)
     assert eng.process("docker", [down]) == []
-    # Still open: once it's back it gets a recovery, not silence.
+    # still open, so it recovers
     back = CheckResult(
         "docker.old", Status.OK, None, "docker old running", T0 + timedelta(minutes=3)
     )

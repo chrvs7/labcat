@@ -26,7 +26,7 @@ def parse_failed(text: str) -> list[str]:
 
 
 def systemd_available() -> bool:
-    # systemctl can be installed in a container without systemd running.
+    # containers can have systemctl without systemd
     return shutil.which("systemctl") is not None and Path("/run/systemd/system").is_dir()
 
 
@@ -37,8 +37,7 @@ class SystemdCheck(Check):
         self.config = config
         self.interval = config.interval
         self._restarts = RestartCounter()
-        # Units that failed but aren't in the config. Keep checking them until
-        # they come back, so the recovery gets sent.
+        # unlisted failed units, kept until they recover
         self._failed_seen: set[str] = set()
 
     async def run(self) -> list[CheckResult]:
@@ -98,8 +97,7 @@ class SystemdCheck(Check):
             msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
             return CheckResult(key, Status.CRIT, total, msg)
         if sub == "auto-restart":
-            # One restart isn't worth a message; if they keep coming, the restart
-            # loop alert fires.
+            # single restarts are quiet, loops alert
             msg = f"{prefix} restarting after {unit['Result']}"
             return CheckResult(key, Status.OK, total, msg)
         if listed and active != "active":

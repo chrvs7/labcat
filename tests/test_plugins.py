@@ -35,7 +35,7 @@ def make(options: dict) -> list[ZfsCheck]:
 
 @pytest.fixture
 def installed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Lays out a package the way pip installs one, entry point and all."""
+    # laid out the way pip installs a package
     (tmp_path / "labcat_zfs.py").write_text(PLUGIN)
     dist = tmp_path / "labcat_zfs-1.0.dist-info"
     dist.mkdir()

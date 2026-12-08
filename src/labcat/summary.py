@@ -10,8 +10,7 @@ SERVICE_CHECKS = ("http.", "tcp.", "ping.", "minecraft.", "jellyfin.")
 
 
 def count_restarts(totals: list[float]) -> int:
-    # Totals only go up, except when a container is recreated or a service
-    # manager restarts and the counter starts over at 0.
+    # counter resets to 0 when a container is recreated
     return int(sum(b - a if b >= a else b for a, b in pairwise(totals)))
 
 
@@ -52,7 +51,7 @@ async def build_summary(
         if not key.startswith(SERVICE_CHECKS):
             continue
         known = sum(n for status, n in counts.items() if status is not Status.UNKNOWN)
-        # WARN is slow but up, so it counts as up here.
+        # WARN is slow but up
         ok = counts.get(Status.OK, 0) + counts.get(Status.WARN, 0)
         if known and ok < known:
             down.append(f"{label(key)} {100 * ok / known:.1f}%")

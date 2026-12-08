@@ -11,12 +11,7 @@ GROUP = "labcat.checks"
 
 
 def load_plugins(configs: dict[str, dict[str, Any]]) -> list[Check]:
-    """Builds checks from installed packages.
-
-    A package registers a factory under the "labcat.checks" entry point group.
-    labcat calls it with that plugin's options from the config, and it returns
-    one Check or a list of them.
-    """
+    # each entry point gets its options dict and returns a check or a list
     available = {ep.name: ep for ep in entry_points(group=GROUP)}
     checks: list[Check] = []
     for name, options in configs.items():
@@ -27,7 +22,7 @@ def load_plugins(configs: dict[str, dict[str, Any]]) -> list[Check]:
         try:
             made = factory(options)
         except (ValueError, TypeError) as e:
-            # pydantic's ValidationError is a ValueError, so bad options land here.
+            # pydantic's ValidationError is a ValueError
             raise ConfigError(f"plugin {name}: {e}") from None
         checks += made if isinstance(made, list) else [made]
     return checks

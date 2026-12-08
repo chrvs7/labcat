@@ -23,7 +23,7 @@ def parse_dump(text: str) -> list[Peer]:
     peers = []
     for line in text.splitlines():
         fields = line.split("\t")
-        # Interface lines have 5 fields, peer lines have 9.
+        # interface lines have 5 fields, peers 9
         if len(fields) != 9:
             continue
         interface, key, _psk, endpoint, _ips, handshake, _rx, _tx, keepalive = fields
@@ -78,7 +78,7 @@ class WireguardCheck(Check):
         except CommandError as e:
             return [CheckResult("wireguard", Status.UNKNOWN, None, str(e))]
         if done.returncode:
-            # Usually "Operation not permitted": wg needs root or CAP_NET_ADMIN.
+            # usually not root, wg needs NET_ADMIN
             error = done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "no output"
             msg = f"wg show exited {done.returncode}: {error}"
             return [CheckResult("wireguard", Status.UNKNOWN, None, msg)]

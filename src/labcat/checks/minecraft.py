@@ -21,8 +21,7 @@ class MinecraftCheck(Check):
         cfg = self.config
         server = JavaServer(cfg.host, cfg.port, timeout=cfg.timeout)
         try:
-            # A port that's open but not answering the status ping means the
-            # server is frozen or still loading, which a tcp check would miss.
+            # open port with no status reply means frozen or loading
             status = await server.async_status(tries=1)
         except TimeoutError:
             msg = f"minecraft {cfg.name} didn't answer within {cfg.timeout:g}s"

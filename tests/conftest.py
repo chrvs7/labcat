@@ -17,7 +17,7 @@ class Inbox:
 
 @pytest.fixture
 def inbox() -> Iterator[Inbox]:
-    """A real HTTP server that collects what apprise's json:// target posts."""
+    # real http server that collects what apprise's json:// target posts
     box = Inbox(0)
 
     class Handler(BaseHTTPRequestHandler):

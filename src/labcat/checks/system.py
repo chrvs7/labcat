@@ -6,8 +6,7 @@ import psutil
 from labcat.checks.base import Check, CheckResult, Status
 from labcat.config import SystemConfig
 
-# Board and wifi sensors are noisy and often wrong. The CPU is the one that
-# matters here; drives are covered by the smart check.
+# cpu only, board and wifi sensors are junk
 CPU_SENSORS = ("coretemp", "k10temp", "zenpower", "cpu_thermal", "cpu-thermal")
 
 Sensors = dict[str, list[tuple[str, float]]]
@@ -33,7 +32,7 @@ def cpu_temp(sensors: Sensors) -> tuple[str, float] | None:
 
 
 def read_sensors() -> Sensors:
-    # Not every platform has sensors_temperatures (macOS, some containers).
+    # missing on macos and some containers
     if not hasattr(psutil, "sensors_temperatures"):
         return {}
     return {
@@ -89,8 +88,7 @@ class SystemCheck(Check):
     def __init__(self, config: SystemConfig) -> None:
         self.config = config
         self.interval = config.interval
-        # The first call has nothing to compare against and returns 0, so
-        # prime it here and every run gets the average since the last one.
+        # first call always returns 0, prime it
         psutil.cpu_percent(interval=None)
 
     async def run(self) -> list[CheckResult]:

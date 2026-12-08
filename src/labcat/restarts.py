@@ -5,15 +5,9 @@ WINDOW = timedelta(hours=1)
 
 
 class RestartCounter:
-    """Turns lifetime restart totals into restarts within the last hour.
-
-    Docker, pm2 and systemd all only report how many times something has
-    restarted ever, so keep samples per name and diff against the oldest one
-    still inside the window.
-
-    Checks report the lifetime total as their result value, not this hourly
-    count, so history can work out restarts over any period.
-    """
+    # docker, pm2 and systemd only give lifetime totals. keep samples and diff
+    # against the oldest one in the window. results still store the total so
+    # history can count restarts over any period
 
     def __init__(self, window: timedelta = WINDOW) -> None:
         self.window = window

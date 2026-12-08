@@ -33,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def setup_logging(fmt: str) -> None:
     logging.basicConfig(level=logging.INFO, format=fmt)
-    # httpx logs every request at INFO, which buries the lines that matter
+    # httpx logs every request at INFO
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
@@ -78,8 +78,7 @@ def init(path: Path, force: bool) -> int:
 
 def check_config(config: Config) -> int:
     setup_logging("%(message)s")
-    # Building these catches what the schema can't: bad apprise URLs, and
-    # "auto" checks this host can't run.
+    # catches bad apprise urls and auto checks that can't run here
     Notifier(config.notify.targets)
     checks = build_checks(config)
     targets = len(config.notify.targets)

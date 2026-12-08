@@ -12,7 +12,7 @@ class Status(StrEnum):
 
     @property
     def rank(self) -> int:
-        # UNKNOWN ranks lowest: it means "no data", not "worse than CRIT".
+        # UNKNOWN is no data, not worse than CRIT
         return {"UNKNOWN": -1, "OK": 0, "WARN": 1, "CRIT": 2}[self.value]
 
 
@@ -33,7 +33,6 @@ class Check(ABC):
     name: str
     interval: int
 
-    # A single check can watch many things (every mount, every container),
-    # so run returns one result per thing it looked at.
+    # one result per mount, container etc
     @abstractmethod
     async def run(self) -> list[CheckResult]: ...

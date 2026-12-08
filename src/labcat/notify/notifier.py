@@ -27,7 +27,7 @@ class Notifier:
                 raise ConfigError(f"notify target {i} is not a URL apprise understands")
             service = apprise.Apprise()
             service.add(plugin)
-            # privacy=True masks tokens, so the name is safe to log.
+            # privacy=True masks tokens
             masked: str = plugin.url(privacy=True)  # type: ignore[no-untyped-call]
             name = f"target {i} ({masked.split('?')[0]})"
             self._destinations.append(_Destination(name, MIN_RANK[target.min_severity], service))

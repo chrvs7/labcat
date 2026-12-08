@@ -4,7 +4,7 @@ import pytest
 
 from labcat.cron import Cron
 
-# 2026-12-06 is a Sunday.
+# 2026-12-06 is a sunday
 SUNDAY_6PM = datetime(2026, 12, 6, 18, 0)
 
 

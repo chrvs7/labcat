@@ -28,7 +28,7 @@ async def test_alerts_still_go_out_when_history_fails(
     )
     agent = Agent(config)
     agent.store = await Store.open(tmp_path / "labcat.db")
-    # Stands in for a full disk or a damaged file: every insert now fails.
+    # stands in for a full disk
     await agent.store.db.execute("DROP TABLE results")
     crit = CheckResult("raid.md0", Status.CRIT, None, "raid md0 is inactive")
     await agent.handle(Raid(), [crit])

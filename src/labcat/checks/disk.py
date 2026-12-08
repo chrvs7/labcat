@@ -4,7 +4,7 @@ from pathlib import Path
 from labcat.checks.base import Check, CheckResult, Status
 from labcat.config import DiskConfig
 
-# Pool-style filesystems don't have a /dev path as their source.
+# zfs pools don't have a /dev source
 NON_DEV_FILESYSTEMS = {"zfs"}
 
 
@@ -15,15 +15,14 @@ def discover_mounts(mounts_file: Path = Path("/proc/self/mounts")) -> list[str]:
         device, mountpoint, fstype, options = line.split()[:4]
         if not device.startswith("/dev/") and fstype not in NON_DEV_FILESYSTEMS:
             continue
-        # Read-only mounts can't fill up, and snap's squashfs loop mounts
-        # always report 100%.
+        # skip ro, snap squashfs always reads 100%
         if "ro" in options.split(","):
             continue
-        # Bind mounts show the same device twice; one entry per filesystem.
+        # bind mounts repeat the device
         if device in seen_devices:
             continue
         mountpoint = mountpoint.replace("\\040", " ")
-        # Docker bind mounts single files like /etc/hosts into containers.
+        # docker bind mounts files like /etc/hosts
         if not os.path.isdir(mountpoint):
             continue
         seen_devices.add(device)
@@ -35,7 +34,7 @@ def usage_percent(path: str) -> float:
     st = os.statvfs(path)
     used = st.f_blocks - st.f_bfree
     total = used + st.f_bavail
-    # Same math as df: reserved root blocks count as unavailable.
+    # same as df, reserved blocks count as used
     return 100.0 * used / total if total else 0.0
 
 
@@ -53,8 +52,7 @@ class DiskCheck(Check):
     def check_mount(self, mount: str) -> CheckResult:
         key = f"disk.{mount}"
         if not os.path.ismount(mount):
-            # Usually a drive that dropped off: the directory is still there
-            # and now quietly fills up the root filesystem instead.
+            # usually a dropped drive, writes now fill up /
             return CheckResult(key, Status.CRIT, None, f"disk {mount} is not mounted")
         pct = usage_percent(mount)
         cfg = self.config

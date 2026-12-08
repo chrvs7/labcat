@@ -15,8 +15,7 @@ class Alert:
     key: str
     kind: AlertKind
     status: Status
-    # Recoveries are routed by the worst status the incident reached, so they
-    # go to the same targets that got the original alert.
+    # recoveries go wherever the worst alert went
     route_status: Status
     text: str
     opened_at: datetime
@@ -70,8 +69,7 @@ class StateEngine:
         seen = {r.check for r in results}
         previous = self._keys_by_check.get(check_name, set())
         self._keys_by_check[check_name] = seen
-        # If any result was UNKNOWN the check may have only partly worked
-        # (docker API down, say), so a missing key doesn't mean it's gone.
+        # partial failure (docker api down) doesn't mean the key is gone
         if results and not any(r.status is Status.UNKNOWN for r in results):
             now = results[0].timestamp
             for key in sorted(previous - seen):
@@ -93,8 +91,7 @@ class StateEngine:
             if not track.alerting:
                 return None
             track.oks += 1
-            # Needing the same streak to recover as to alert stops a flapping
-            # service from sending alert, recovery, alert, recovery...
+            # same streak to recover as to alert, stops flapping
             if track.oks < self.fail_threshold:
                 return None
             alert = self._close(result.check, track, now, "recovered after")

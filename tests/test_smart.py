@@ -46,12 +46,11 @@ def test_nvme_spare_below_threshold() -> None:
 def test_temperature_thresholds_differ_for_nvme() -> None:
     assert check("smart_sata.json", temp_warn=35) == (Status.WARN, "smart sda at 35C (warn 35C)")
     assert check("smart_sata.json", temp_crit=30)[0] is Status.CRIT
-    # 33C NVMe is nowhere near the NVMe limits, even with low disk limits.
     assert check("smart_nvme.json", "/dev/nvme0", temp_warn=30)[0] is Status.OK
 
 
 def fake_smartctl(tmp_path: Path, exit_code: int, output: str) -> str:
-    """A stand-in smartctl that prints saved output, so run() is tested end to end."""
+    # stand-in smartctl that prints saved output
     script = tmp_path / "smartctl"
     (tmp_path / "out").write_text(output)
     script.write_text(f"#!/bin/sh\ncat {tmp_path / 'out'}\nexit {exit_code}\n")
@@ -60,7 +59,7 @@ def fake_smartctl(tmp_path: Path, exit_code: int, output: str) -> str:
 
 
 async def test_scan_then_check(tmp_path: Path) -> None:
-    # The scan and per-drive output are both JSON objects, so one file answers both.
+    # scan and device output can share one file
     data = load("smart_sata.json") | load("smart_scan.json")
     smartctl = fake_smartctl(tmp_path, 0, json.dumps(data))
     results = await SmartCheck(SmartConfig(), smartctl).run()

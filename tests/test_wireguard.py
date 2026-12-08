@@ -10,7 +10,7 @@ from labcat.config import WireguardConfig, WireguardPeer
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PEERS = parse_dump((FIXTURES / "wg_dump.txt").read_text())
-# When the dump was taken, two seconds after the handshake.
+# when the dump was taken
 TAKEN = datetime.fromtimestamp(1796760454, UTC)
 OFFICE = "zJzLNW32/qtkRJsG++YxaK3qwZcjnRmFiPHb+4h1Bzg="
 VPS = "575HQWioal6f8/WbPFp/OAC59cnRdlWom+K/1Q0pGRU="

@@ -38,7 +38,7 @@ def parse_field(field: str, low: int, high: int) -> set[int]:
 
 
 class Cron:
-    """Standard 5 field cron, enough for "when to send the summary"."""
+    # plain 5 field cron, enough for the summary
 
     def __init__(self, expr: str) -> None:
         fields = expr.split()
@@ -60,13 +60,13 @@ class Cron:
             return False
         day = when.day in self.days
         weekday = (when.weekday() + 1) % 7 in self.weekdays
-        # Cron's odd rule: if both day fields are set, either one matching is enough.
+        # cron quirk: if both day fields are set either one can match
         if self.any_day or self.any_weekday:
             return day and weekday
         return day or weekday
 
     def previous(self, before: datetime) -> datetime | None:
-        """The last time this fired before the given time, looking back up to a year."""
+        # looks back up to a year
         when = before.replace(second=0, microsecond=0) - timedelta(minutes=1)
         for _ in range(366 * 24 * 60):
             if self.matches(when):

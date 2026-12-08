@@ -40,8 +40,7 @@ class Incident:
 
 
 def ts(when: datetime) -> str:
-    # ISO strings in UTC sort the same as the times they stand for, so plain
-    # string comparison works in queries.
+    # utc iso strings sort like the times they are
     return when.isoformat()
 
 
@@ -85,11 +84,7 @@ class Store:
         await self.db.commit()
 
     async def close_orphans(self, now: datetime) -> int:
-        """Closes incidents a previous run left open.
-
-        Alert state lives in memory, so after a restart nothing will ever send
-        the recovery for them. If the problem is still there it opens again.
-        """
+        # alert state is in memory, so nothing would ever close these after a restart
         cursor = await self.db.execute(
             "UPDATE incidents SET closed_at = ? WHERE closed_at IS NULL", (ts(now),)
         )
@@ -105,7 +100,7 @@ class Store:
         return cursor.rowcount
 
     async def values(self, prefix: str, since: datetime) -> dict[str, list[float]]:
-        """Every recorded value for checks starting with prefix, oldest first."""
+        # oldest first
         rows = await self.db.execute_fetchall(
             "SELECT check_key, value FROM results"
             " WHERE check_key LIKE ? AND ts >= ? AND value IS NOT NULL ORDER BY ts",
@@ -128,7 +123,7 @@ class Store:
         return counts
 
     async def incidents(self, since: datetime) -> list[Incident]:
-        # Anything opened in the window, plus anything still open from before it.
+        # opened in the window, or still open
         rows = await self.db.execute_fetchall(
             "SELECT check_key, opened_at, closed_at, peak_status FROM incidents"
             " WHERE opened_at >= ? OR closed_at IS NULL ORDER BY opened_at",

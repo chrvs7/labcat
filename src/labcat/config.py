@@ -24,8 +24,8 @@ class ConfigError(Exception):
 
 
 class Model(BaseModel):
-    # Typos in a config key should fail loudly instead of being ignored.
-    # Docstrings under each field become the descriptions in docs/config.md.
+    # fail on typos instead of ignoring them
+    # field docstrings end up in docs/config.md
     model_config = ConfigDict(extra="forbid", use_attribute_docstrings=True)
 
 
@@ -304,7 +304,7 @@ class ChecksConfig(Model):
 
     @model_validator(mode="after")
     def unique_names(self) -> Self:
-        # Names become alert keys, so two checks sharing one would share state.
+        # names are alert keys, dupes would share state
         for kind in ("http", "tcp", "ping", "command", "minecraft", "jellyfin"):
             names = [item.name for item in getattr(self, kind)]
             dupes = sorted({n for n in names if names.count(n) > 1})

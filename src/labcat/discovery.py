@@ -18,7 +18,7 @@ from labcat.checks.tailscale import tailscale_available
 from labcat.checks.wireguard import wg_available
 from labcat.config import DockerConfig
 
-# Above this are ephemeral ports: short-lived client sockets, not services.
+# ephemeral range, client sockets not services
 EPHEMERAL_START = 32768
 WILDCARD = {"0.0.0.0", "::"}
 
@@ -66,14 +66,14 @@ def find_containers() -> list[str] | None:
 def process_name(pid: int | None) -> str | None:
     if not pid:
         return None
-    # Processes owned by other users can't be looked at without root.
+    # other users' processes need root
     with contextlib.suppress(psutil.Error):
         return psutil.Process(pid).name()
     return None
 
 
 def find_ports() -> list[tuple[int, str]]:
-    """Ports listening on every address, named after their process when we can see it."""
+    # ports on all addresses, named after the process when we can see it
     found: dict[int, str] = {}
     for conn in psutil.net_connections("tcp"):
         if conn.status != psutil.CONN_LISTEN or not conn.laddr:
@@ -81,7 +81,7 @@ def find_ports() -> list[tuple[int, str]]:
         ip, port = conn.laddr.ip, conn.laddr.port
         if ip not in WILDCARD or port >= EPHEMERAL_START:
             continue
-        # The same port shows up for IPv4 and IPv6; keep whichever has a name.
+        # same port on v4 and v6, keep the named one
         name = process_name(conn.pid)
         if name or port not in found:
             found[port] = f"{name or 'port'}-{port}"
@@ -108,7 +108,7 @@ def discover() -> Host:
 
 
 def quote(value: str) -> str:
-    # JSON strings are valid YAML and handle spaces, colons and the rest.
+    # json strings are valid yaml
     return json.dumps(value)
 
 

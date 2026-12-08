@@ -109,8 +109,7 @@ class Agent:
             await self.notifier.send(alert.text, alert.route_status)
         if self.store is None:
             return
-        # A full disk is exactly when alerts matter most, so failing to write
-        # history must not stop them.
+        # don't let a full disk stop alerts
         try:
             await self.store.record(results)
             for alert in alerts:
@@ -141,7 +140,7 @@ class Agent:
     async def summary_loop(self, store: Store) -> None:
         cron = Cron(self.config.notify.summary.cron)
         while True:
-            # Wake just after each minute starts and see if the cron matches.
+            # wake once a minute
             now = datetime.now().astimezone()
             await asyncio.sleep(60 - now.second - now.microsecond / 1e6 + 0.5)
             now = datetime.now().astimezone().replace(second=0, microsecond=0)
@@ -155,7 +154,7 @@ class Agent:
                 log.error("could not build summary: %s", e)
                 continue
             log.info("sending summary")
-            # Routed like a warning: a crit-only target is asking not to be bothered.
+            # route as warn so crit-only targets skip it
             await self.notifier.send(text, Status.WARN)
 
     async def run(self) -> None:

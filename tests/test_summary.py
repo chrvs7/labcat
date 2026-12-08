@@ -26,7 +26,7 @@ def result(key: str, hours: float, value: float | None, status: Status = Status.
 
 def test_count_restarts_survives_counter_reset() -> None:
     assert count_restarts([3, 3, 5, 6]) == 3
-    # recreated after 6: counts the 2 restarts of the new container too
+    # recreated after 6, the new container's 2 count too
     assert count_restarts([3, 6, 0, 2]) == 5
     assert count_restarts([4]) == 0
 

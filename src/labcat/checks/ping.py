@@ -4,14 +4,14 @@ from labcat.checks.base import Check, CheckResult, Status
 from labcat.config import PingConfig
 from labcat.process import CommandError, run_command
 
-# iputils says "3 received", busybox says "3 packets received".
+# iputils: 3 received, busybox: 3 packets received
 SUMMARY = re.compile(r"(\d+) packets transmitted, (\d+)(?: packets)? received")
-# "rtt min/avg/max/mdev = ..." on iputils, "round-trip min/avg/max = ..." on busybox
+# iputils: rtt min/avg/max/mdev, busybox: round-trip min/avg/max
 RTT = re.compile(r"= [\d.]+/([\d.]+)/")
 
 
 def parse_ping(output: str) -> tuple[float, float | None] | None:
-    """Returns (loss percent, average rtt in ms), or None if it isn't ping output."""
+    # (loss %, avg rtt ms), None if it isn't ping output
     summary = SUMMARY.search(output)
     if not summary:
         return None
@@ -41,7 +41,7 @@ class PingCheck(Check):
         prefix = f"ping {cfg.name}"
         parsed = parse_ping(stdout)
         if parsed is None:
-            # Usually DNS: "ping: nas.lan: Name or service not known"
+            # usually dns
             error = stderr.strip().splitlines()[-1] if stderr.strip() else "no output"
             return CheckResult(self.name, Status.CRIT, None, f"{prefix} failed: {error}")
         loss, rtt = parsed

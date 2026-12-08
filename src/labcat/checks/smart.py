@@ -6,9 +6,7 @@ from labcat.checks.base import Check, CheckResult, Status
 from labcat.config import SmartConfig
 from labcat.process import CommandError, run_command
 
-# smartctl's exit code is a bitmask. Bits 0 and 1 mean it couldn't talk to the
-# drive at all; the higher bits describe drive health, which we read from the
-# JSON instead.
+# exit code bits 0-1 mean smartctl couldn't talk to the drive
 EXIT_NO_DATA = 0b11
 
 REALLOCATED = 5
@@ -45,8 +43,7 @@ def evaluate(device: str, data: dict[str, Any], config: SmartConfig) -> CheckRes
         if log.get("percentage_used", 0) >= 90:
             problems.append((Status.WARN, f"{log['percentage_used']}% of rated life used"))
     else:
-        # Pending and uncorrectable sectors are data the drive couldn't read
-        # back. Reallocated ones were already moved, so they're an early warning.
+        # pending/uncorrectable is unreadable data, reallocated is an early warning
         for attr_id, label in ((PENDING, "pending"), (OFFLINE_UNCORRECTABLE, "uncorrectable")):
             count = attribute(data, attr_id)
             if count:
@@ -114,8 +111,7 @@ class SmartCheck(Check):
         reason = messages[0]["string"] if messages else f"smartctl exit code {done.returncode}"
         if done.returncode & EXIT_NO_DATA:
             return CheckResult(key, Status.UNKNOWN, None, f"{device}: {reason}")
-        # Exit code 4 can mean the health read itself failed (NVMe without
-        # CAP_SYS_ADMIN, for one). Without health data, "healthy" would be a lie.
+        # no health data (nvme without SYS_ADMIN), don't call that healthy
         if "smart_status" not in data:
             return CheckResult(key, Status.UNKNOWN, None, f"{device}: {reason}")
         return evaluate(device, data, self.config)

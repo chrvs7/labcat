@@ -1,4 +1,4 @@
-"""Writes docs/config.md from the config models: python -m labcat.configdoc"""
+# python -m labcat.configdoc > docs/config.md
 
 import types
 import typing
@@ -19,7 +19,7 @@ error, so a typo doesn't quietly turn a check off. `enabled: auto` turns a check
 only if this host can run it, and logs one line when it can't.
 """
 
-# Keys that mean the same thing everywhere, so they aren't documented per field.
+# same meaning everywhere
 COMMON = {
     "enabled": "",
     "interval": "Seconds between runs.",
@@ -52,7 +52,7 @@ def default_text(field: FieldInfo) -> str:
     if field.default_factory is dict:
         return "`{}`"
     if field.default_factory is not None:
-        # host_name and docker.host depend on the machine; the description says how.
+        # machine specific, keep this host's values out
         return "see notes"
     value = field.default
     if value is None:

@@ -4,7 +4,7 @@ from labcat.checks.base import Check, CheckResult, Status
 from labcat.config import CommandConfig
 from labcat.process import CommandError, run_command
 
-# Same exit codes as Nagios plugins, so existing ones work as-is.
+# nagios plugin exit codes
 EXIT_STATUS = {0: Status.OK, 1: Status.WARN, 2: Status.CRIT, 3: Status.UNKNOWN}
 
 
@@ -21,7 +21,7 @@ class CommandCheck(Check):
             done = await run_command(self.argv, self.config.timeout)
         except CommandError as e:
             return [CheckResult(self.name, Status.UNKNOWN, None, f"{prefix}: {e}")]
-        # Anything outside 0-3 is a crash, not a deliberate status.
+        # anything else is a crash
         status = EXIT_STATUS.get(done.returncode, Status.CRIT)
         output = (done.stdout.strip() or done.stderr.strip()).splitlines()
         detail = output[0][:200] if output else f"exit code {done.returncode}"

@@ -20,7 +20,7 @@ def summary(s: Stats) -> list[tuple[str, Status, str]]:
 
 
 def test_only_cpu_sensors_count() -> None:
-    # nvme and wifi read hotter than the cores on this box but aren't the CPU.
+    # nvme reads hotter but isn't the cpu
     assert cpu_temp(SENSORS) == ("coretemp Core 2", 40.0)
     assert cpu_temp({"acpitz_0": [("", 16.8)], "nvme": [("Composite", 45.0)]}) is None
 

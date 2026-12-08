@@ -32,7 +32,7 @@ def parse_mdstat(text: str) -> list[Array]:
         match = ARRAY_LINE.match(line)
         if match:
             name, state, level, devices = match.groups()
-            # Inactive arrays don't list a level, so the first device lands there.
+            # inactive arrays have no level, first device lands there
             if state == "inactive" and level and "[" in level:
                 devices = f"{level} {devices}"
                 level = ""
@@ -73,7 +73,7 @@ def evaluate(array: Array) -> CheckResult:
         return CheckResult(key, Status.CRIT, missing, msg)
     if rebuilding:
         return CheckResult(key, Status.WARN, 0, f"{prefix} clean but{progress}")
-    # A scheduled check/repair is normal maintenance, not a problem.
+    # scheduled check/repair is normal
     suffix = f",{progress}" if progress else ""
     return CheckResult(key, Status.OK, 0, f"{prefix} clean{suffix}")
 

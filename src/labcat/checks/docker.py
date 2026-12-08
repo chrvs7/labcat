@@ -15,8 +15,7 @@ ALWAYS_RUNNING_POLICIES = {"always", "unless-stopped"}
 
 
 def make_client(host: str) -> httpx.AsyncClient:
-    # Talks to the Engine API directly: it's plain JSON over HTTP, and this
-    # keeps it async without pulling in the docker SDK.
+    # plain engine api over httpx, no docker sdk
     if host.startswith("unix://"):
         transport = httpx.AsyncHTTPTransport(uds=host.removeprefix("unix://"))
         return httpx.AsyncClient(transport=transport, base_url="http://docker", timeout=10)
@@ -61,7 +60,7 @@ class DockerCheck(Check):
                 try:
                     info = await self._get(f"/containers/{container['Id']}/json")
                 except httpx.HTTPStatusError as e:
-                    # Removed between the list call and this one.
+                    # removed since the list call
                     if e.response.status_code == 404:
                         continue
                     raise
@@ -100,8 +99,7 @@ class DockerCheck(Check):
             return CheckResult(key, Status.CRIT, total, msg)
 
         if state["Restarting"]:
-            # One restart isn't worth a message. If it keeps happening, the
-            # restart loop alert above fires, and that's the one that matters.
+            # single restarts are quiet, loops alert
             msg = f"{prefix} restarting, last exit code {state['ExitCode']}"
             return CheckResult(key, Status.OK, total, msg)
 
@@ -133,8 +131,7 @@ class DockerCheck(Check):
         return CheckResult(key, Status.OK, total, f"{prefix} running{suffix}")
 
     def _expected_running(self, name: str, info: dict[str, Any]) -> bool:
-        # With watch: all, old containers that were never meant to run
-        # shouldn't alert the moment labcat starts.
+        # with watch: all, don't alert on old stopped containers at startup
         if self.config.watch != "all" or name in self._seen_running:
             return True
         policy = info["HostConfig"]["RestartPolicy"]["Name"]

@@ -12,15 +12,14 @@ MAX_TIMEOUT = 60
 
 
 async def run_check(check: Check) -> list[CheckResult]:
-    # A check can never take longer than its own interval, or runs would pile up.
+    # cap at the interval so runs can't pile up
     timeout = min(check.interval, MAX_TIMEOUT)
     try:
         return await asyncio.wait_for(check.run(), timeout)
     except TimeoutError:
         message = f"{check.name} timed out after {timeout}s"
     except Exception:
-        # A bug in one check shouldn't take the whole agent down. Log the
-        # traceback so it gets fixed, and report UNKNOWN, which never alerts.
+        # one broken check shouldn't take the agent down
         log.exception("check %s crashed", check.name)
         message = f"{check.name} crashed, see labcat logs"
     return [CheckResult(check.name, Status.UNKNOWN, None, message)]

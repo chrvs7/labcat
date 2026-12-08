@@ -45,7 +45,7 @@ async def test_incident_lifecycle(store: Store) -> None:
 
     [incident] = await store.incidents(T0)
     assert (incident.check, incident.peak, incident.closed_at) == ("disk./", Status.CRIT, None)
-    # Still open, so it shows up even when asking about a later window.
+    # still open, so it shows up later too
     assert len(await store.incidents(T0 + timedelta(days=1))) == 1
 
     for alert in engine.process("disk", [sequence[2]]):

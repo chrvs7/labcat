@@ -15,8 +15,7 @@ TIMEOUT = 20
 
 
 def parse_jlist(text: str) -> list[dict[str, Any]]:
-    # pm2 prints upgrade notices on stdout before the JSON when the daemon
-    # and CLI versions differ.
+    # pm2 prints upgrade notices before the json
     start = text.find("\n[")
     start = 0 if text.startswith("[") else start + 1
     apps: list[dict[str, Any]] = json.loads(text[start:])
@@ -25,13 +24,13 @@ def parse_jlist(text: str) -> list[dict[str, Any]]:
 
 def pm2_command(config: Pm2Config) -> tuple[list[str], dict[str, str]]:
     env = dict(os.environ)
-    # nvm's pm2 starts with "#!/usr/bin/env node", and node lives next to it.
+    # nvm's pm2 needs the node next to it
     bin_dir = os.path.dirname(config.bin)
     if bin_dir:
         env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
     argv = [config.bin, "jlist"]
     if config.user:
-        # pm2 finds its daemon through $HOME/.pm2, so HOME has to be theirs.
+        # pm2 finds its daemon through $HOME/.pm2
         env["HOME"] = pwd.getpwnam(config.user).pw_dir
         argv = ["runuser", "-u", config.user, "--", *argv]
     return argv, env
@@ -94,7 +93,7 @@ class Pm2Check(Check):
         total = env["restart_time"]
         restarts, span = self._restarts.update(name, total, now)
 
-        # pm2 gives up after too many fast crashes and leaves the app errored.
+        # pm2 gave up restarting it
         if status == "errored":
             return CheckResult(key, Status.CRIT, total, f"{prefix} errored (exit code {exit_code})")
         if restarts >= self.config.restart_alert:
@@ -105,8 +104,7 @@ class Pm2Check(Check):
                 return CheckResult(key, Status.CRIT, None, f"{prefix} stopped")
             return CheckResult(key, Status.OK, None, f"{prefix} stopped, not expected to run")
         if status != "online":
-            # pm2 sits in "waiting restart" between crashes. One crash isn't worth
-            # a message; if they keep coming, the restart loop alert fires.
+            # single restarts are quiet, loops alert
             return CheckResult(key, Status.OK, total, f"{prefix} {status}")
         self._seen_online.add(name)
         return CheckResult(key, Status.OK, total, f"{prefix} online")

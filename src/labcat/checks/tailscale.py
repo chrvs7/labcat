@@ -12,7 +12,7 @@ TIMEOUT = 15
 
 
 def parse_time(value: str | None) -> datetime | None:
-    # Tailscale uses Go's zero time for "never".
+    # go zero time means never
     if not value or value.startswith("0001-"):
         return None
     return datetime.fromisoformat(value)
@@ -21,7 +21,7 @@ def parse_time(value: str | None) -> datetime | None:
 def evaluate_self(status: dict[str, Any], cfg: TailscaleConfig, now: datetime) -> CheckResult:
     state = status["BackendState"]
     if state != "Running":
-        # NeedsLogin is what you get after the node key expires.
+        # NeedsLogin is what an expired key looks like
         return CheckResult("tailscale", Status.CRIT, None, f"tailscale is {state}")
     expiry = parse_time(status["Self"].get("KeyExpiry"))
     if expiry and expiry - now < timedelta(days=cfg.key_expiry_days):
@@ -71,7 +71,7 @@ class TailscaleCheck(Check):
         except CommandError as e:
             return [CheckResult("tailscale", Status.UNKNOWN, None, str(e))]
         except json.JSONDecodeError:
-            # tailscaled not running: the CLI prints an error instead of JSON.
+            # tailscaled down prints an error, not json
             error = (done.stderr.strip() or done.stdout.strip())[:200]
             return [CheckResult("tailscale", Status.CRIT, None, f"tailscale: {error}")]
         now = utcnow()

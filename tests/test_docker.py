@@ -14,7 +14,7 @@ T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def serve(data: dict[str, Any]) -> httpx.AsyncClient:
-    """Answer Engine API calls from saved output instead of a live daemon."""
+    # engine api answered from saved output
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/containers/json":
@@ -65,7 +65,7 @@ def test_restart_loop_counts_within_window() -> None:
 
 
 def test_old_restarts_fall_out_of_window() -> None:
-    # 3 restarts total but only 1 in the last hour, so no loop at restart_alert=2.
+    # 3 total but only 1 in the last hour
     check = DockerCheck(DockerConfig(restart_alert=2), serve(FIXTURE))
     info = inspect("jellyfin")
     for minute, count in [(0, 0), (30, 2), (90, 3)]:

@@ -87,7 +87,7 @@ async def test_garbage_output_is_unknown(tmp_path: Path) -> None:
 
 
 async def test_node_next_to_pm2_is_found(tmp_path: Path) -> None:
-    # Like nvm: pm2 needs a node that only lives in pm2's own directory.
+    # like nvm: node only lives next to pm2
     (tmp_path / "out.json").write_text(JLIST)
     node = tmp_path / "fakenode"
     node.write_text(f"#!/bin/sh\ncat {tmp_path / 'out.json'}\n")
