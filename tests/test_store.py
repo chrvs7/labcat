@@ -53,3 +53,14 @@ async def test_incident_lifecycle(store: Store) -> None:
     [incident] = await store.incidents(T0)
     assert incident.closed_at == T0 + timedelta(minutes=5)
     assert await store.incidents(T0 + timedelta(days=1)) == []
+
+
+async def test_close_orphans_after_restart(store: Store) -> None:
+    engine = StateEngine("homelab", 1, timedelta(minutes=30))
+    for alert in engine.process("disk", [at(0, Status.WARN)]):
+        await store.record_alert(alert)
+    restarted = T0 + timedelta(hours=2)
+    assert await store.close_orphans(restarted) == 1
+    [incident] = await store.incidents(T0)
+    assert incident.closed_at == restarted
+    assert await store.close_orphans(restarted) == 0

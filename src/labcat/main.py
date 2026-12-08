@@ -155,6 +155,8 @@ class Agent:
             await Scheduler(checks, self.handle).run()
             return
         self.store = await Store.open(self.config.history.path)
+        if closed := await self.store.close_orphans(utcnow()):
+            log.info("closed %d incidents left open by the last run", closed)
         try:
             async with asyncio.TaskGroup() as group:
                 group.create_task(Scheduler(checks, self.handle).run())

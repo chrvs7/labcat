@@ -84,6 +84,18 @@ class Store:
             )
         await self.db.commit()
 
+    async def close_orphans(self, now: datetime) -> int:
+        """Closes incidents a previous run left open.
+
+        Alert state lives in memory, so after a restart nothing will ever send
+        the recovery for them. If the problem is still there it opens again.
+        """
+        cursor = await self.db.execute(
+            "UPDATE incidents SET closed_at = ? WHERE closed_at IS NULL", (ts(now),)
+        )
+        await self.db.commit()
+        return cursor.rowcount
+
     async def prune(self, before: datetime) -> int:
         cursor = await self.db.execute("DELETE FROM results WHERE ts < ?", (ts(before),))
         await self.db.execute(
