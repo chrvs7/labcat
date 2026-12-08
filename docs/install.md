@@ -7,9 +7,8 @@ because those tools live on the host and a container can't see them.
 ## Docker
 
 ```sh
-mkdir labcat && cd labcat
-curl -O https://raw.githubusercontent.com/chrvs7/labcat/main/docker-compose.yml
-curl -o config.yaml https://raw.githubusercontent.com/chrvs7/labcat/main/config.example.yaml
+git clone https://github.com/chrvs7/labcat && cd labcat
+cp config.example.yaml config.yaml
 # put secrets in .env, e.g. DISCORD_WEBHOOK_URL=discord://...
 docker compose up -d
 docker compose logs -f labcat
@@ -32,8 +31,9 @@ A few things are different inside the container:
 ## pip and systemd
 
 ```sh
+git clone https://github.com/chrvs7/labcat && cd labcat
 sudo python3 -m venv /opt/labcat
-sudo /opt/labcat/bin/pip install "labcat[minecraft] @ git+https://github.com/chrvs7/labcat"
+sudo /opt/labcat/bin/pip install ".[minecraft]"
 sudo mkdir -p /etc/labcat
 sudo /opt/labcat/bin/labcat -c /etc/labcat/config.yaml init
 sudo /opt/labcat/bin/labcat -c /etc/labcat/config.yaml check-config
@@ -47,8 +47,7 @@ Go through it and delete what you don't care about. Put secrets in
 Then install the service:
 
 ```sh
-sudo curl -o /etc/systemd/system/labcat.service \
-  https://raw.githubusercontent.com/chrvs7/labcat/main/packaging/labcat.service
+sudo cp packaging/labcat.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now labcat
 journalctl -u labcat -f

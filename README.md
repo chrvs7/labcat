@@ -10,8 +10,8 @@ It only sends alerts. It never restarts or changes anything on the host.
 ## Running it
 
 ```sh
-curl -O https://raw.githubusercontent.com/chrvs7/labcat/main/docker-compose.yml
-curl -o config.yaml https://raw.githubusercontent.com/chrvs7/labcat/main/config.example.yaml
+git clone https://github.com/chrvs7/labcat && cd labcat
+cp config.example.yaml config.yaml
 docker compose up -d
 ```
 

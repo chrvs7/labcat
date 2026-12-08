@@ -1,6 +1,5 @@
 services:
   labcat:
-    image: ghcr.io/chrvs7/labcat:latest
     build: .
     restart: unless-stopped
     environment:
