@@ -36,8 +36,19 @@ class NotifyConfig(Model):
     summary: SummaryConfig = Field(default_factory=SummaryConfig)
 
 
+Enabled = bool | Literal["auto"]
+
+
+class DiskConfig(Model):
+    enabled: Enabled = True
+    interval: int = Field(default=300, ge=5)
+    mounts: Literal["auto"] | list[str] = "auto"
+    warn: float = Field(default=80, gt=0, le=100)
+    crit: float = Field(default=90, gt=0, le=100)
+
+
 class ChecksConfig(Model):
-    pass
+    disk: DiskConfig = Field(default_factory=DiskConfig)
 
 
 class Config(Model):

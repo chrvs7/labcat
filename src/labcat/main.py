@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from labcat.checks.base import Check, CheckResult
+from labcat.checks.disk import DiskCheck
 from labcat.config import Config
 from labcat.notify.notifier import Notifier
 from labcat.scheduler import Scheduler
@@ -11,7 +12,11 @@ log = logging.getLogger(__name__)
 
 
 def build_checks(config: Config) -> list[Check]:
-    return []
+    cfg = config.checks
+    checks: list[Check] = []
+    if cfg.disk.enabled:
+        checks.append(DiskCheck(cfg.disk))
+    return checks
 
 
 class Agent:
