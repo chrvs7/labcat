@@ -70,7 +70,7 @@ class DockerCheck(Check):
             return [CheckResult("docker", Status.UNKNOWN, None, f"docker api error: {e}")]
 
         if self.config.watch != "all":
-            for name in sorted(set(self.config.watch) - found):
+            for name in sorted(set(self.config.watch) - found - set(self.config.ignore)):
                 results.append(
                     CheckResult(f"docker.{name}", Status.CRIT, None, f"docker {name} not found")
                 )

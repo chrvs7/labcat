@@ -134,3 +134,9 @@ async def test_api_down_is_unknown() -> None:
     [result] = await DockerCheck(DockerConfig(), client).run()
     assert result.status is Status.UNKNOWN
     assert result.check == "docker"
+
+
+async def test_ignored_name_in_watch_list_is_not_missing() -> None:
+    config = DockerConfig(watch=["jellyfin", "plex"], ignore=["plex"])
+    results = await DockerCheck(config, serve(FIXTURE)).run()
+    assert [r.check for r in results] == ["docker.jellyfin"]
