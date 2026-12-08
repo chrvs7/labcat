@@ -1,9 +1,11 @@
 import logging
+from collections.abc import Callable
 from datetime import timedelta
 
 from labcat.checks.base import Check, CheckResult
 from labcat.checks.disk import DiskCheck
-from labcat.config import Config
+from labcat.checks.raid import RaidCheck, has_arrays
+from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
 from labcat.scheduler import Scheduler
 from labcat.state import StateEngine
@@ -11,11 +13,22 @@ from labcat.state import StateEngine
 log = logging.getLogger(__name__)
 
 
+def wanted(name: str, enabled: Enabled, available: Callable[[], bool], reason: str) -> bool:
+    if enabled == "auto":
+        if available():
+            return True
+        log.info("skipping %s check: %s", name, reason)
+        return False
+    return enabled
+
+
 def build_checks(config: Config) -> list[Check]:
     cfg = config.checks
     checks: list[Check] = []
     if cfg.disk.enabled:
         checks.append(DiskCheck(cfg.disk))
+    if wanted("raid", cfg.raid.enabled, has_arrays, "no md arrays in /proc/mdstat"):
+        checks.append(RaidCheck(cfg.raid))
     return checks
 
 

@@ -47,8 +47,14 @@ class DiskConfig(Model):
     crit: float = Field(default=90, gt=0, le=100)
 
 
+class RaidConfig(Model):
+    enabled: Enabled = "auto"
+    interval: int = Field(default=60, ge=5)
+
+
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
+    raid: RaidConfig = Field(default_factory=RaidConfig)
 
 
 class Config(Model):
