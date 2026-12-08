@@ -1,0 +1,82 @@
+[
+  {
+    "pid": 2351967,
+    "name": "api",
+    "pm_id": 0,
+    "monit": {
+      "memory": 108531712,
+      "cpu": 0
+    },
+    "pm2_env": {
+      "name": "api",
+      "status": "online",
+      "restart_time": 16,
+      "unstable_restarts": 0,
+      "pm_uptime": 1796063588510,
+      "exit_code": 0,
+      "autorestart": true,
+      "pm_id": 0,
+      "exec_interpreter": "node"
+    }
+  },
+  {
+    "pid": 3283045,
+    "name": "bot",
+    "pm_id": 1,
+    "monit": {
+      "memory": 81145856,
+      "cpu": 0
+    },
+    "pm2_env": {
+      "name": "bot",
+      "status": "online",
+      "restart_time": 1,
+      "unstable_restarts": 0,
+      "pm_uptime": 1796681610903,
+      "exit_code": 0,
+      "autorestart": true,
+      "pm_id": 1,
+      "exec_interpreter": "none"
+    }
+  },
+  {
+    "pid": 0,
+    "name": "site",
+    "pm_id": 2,
+    "monit": {
+      "memory": 0,
+      "cpu": 0
+    },
+    "pm2_env": {
+      "name": "site",
+      "status": "errored",
+      "restart_time": 15,
+      "unstable_restarts": 15,
+      "pm_uptime": 1793126905967,
+      "exit_code": 1,
+      "autorestart": true,
+      "pm_id": 2,
+      "exec_interpreter": "none"
+    }
+  },
+  {
+    "pid": 0,
+    "name": "worker",
+    "pm_id": 3,
+    "monit": {
+      "memory": 0,
+      "cpu": 0
+    },
+    "pm2_env": {
+      "name": "worker",
+      "status": "stopped",
+      "restart_time": 0,
+      "unstable_restarts": 0,
+      "pm_uptime": 1793126905968,
+      "exit_code": 0,
+      "autorestart": true,
+      "pm_id": 3,
+      "exec_interpreter": "node"
+    }
+  }
+]

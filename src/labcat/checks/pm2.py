@@ -1,0 +1,92 @@
+import json
+import shutil
+from datetime import datetime
+from typing import Any
+
+from labcat.checks.base import Check, CheckResult, Status, utcnow
+from labcat.config import Pm2Config
+from labcat.process import CommandError, run_command
+from labcat.restarts import RestartCounter
+from labcat.state import format_duration
+
+TIMEOUT = 20
+
+
+def parse_jlist(text: str) -> list[dict[str, Any]]:
+    # pm2 prints upgrade notices on stdout before the JSON when the daemon
+    # and CLI versions differ.
+    start = text.find("\n[")
+    start = 0 if text.startswith("[") else start + 1
+    apps: list[dict[str, Any]] = json.loads(text[start:])
+    return apps
+
+
+def pm2_available(bin: str) -> bool:
+    return shutil.which(bin) is not None
+
+
+class Pm2Check(Check):
+    name = "pm2"
+
+    def __init__(self, config: Pm2Config) -> None:
+        self.config = config
+        self.interval = config.interval
+        self._restarts = RestartCounter()
+        self._seen_online: set[str] = set()
+
+    async def run(self) -> list[CheckResult]:
+        try:
+            done = await run_command([self.config.bin, "jlist"], TIMEOUT)
+        except CommandError as e:
+            return [CheckResult("pm2", Status.UNKNOWN, None, str(e))]
+        if done.returncode:
+            msg = f"pm2 jlist exited {done.returncode}: {done.stderr.strip()[:200]}"
+            return [CheckResult("pm2", Status.UNKNOWN, None, msg)]
+        try:
+            apps = parse_jlist(done.stdout)
+        except json.JSONDecodeError:
+            return [CheckResult("pm2", Status.UNKNOWN, None, "pm2 jlist didn't return JSON")]
+        return self.evaluate_all(apps, utcnow())
+
+    def evaluate_all(self, apps: list[dict[str, Any]], now: datetime) -> list[CheckResult]:
+        results = []
+        found = set()
+        for app in apps:
+            name = app["name"]
+            if name in self.config.ignore:
+                continue
+            if self.config.watch != "all" and name not in self.config.watch:
+                continue
+            found.add(name)
+            results.append(self.evaluate(name, app["pm2_env"], now))
+        if self.config.watch != "all":
+            for name in sorted(set(self.config.watch) - found - set(self.config.ignore)):
+                results.append(
+                    CheckResult(f"pm2.{name}", Status.CRIT, None, f"pm2 {name} not found")
+                )
+        return results
+
+    def evaluate(self, name: str, env: dict[str, Any], now: datetime) -> CheckResult:
+        key = f"pm2.{name}"
+        prefix = f"pm2 {name}"
+        status = env["status"]
+        exit_code = env.get("exit_code")
+        restarts, span = self._restarts.update(name, env["restart_time"], now)
+
+        # pm2 gives up after too many fast crashes and leaves the app errored.
+        if status == "errored":
+            return CheckResult(
+                key, Status.CRIT, restarts, f"{prefix} errored (exit code {exit_code})"
+            )
+        if restarts >= self.config.restart_alert:
+            msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
+            return CheckResult(key, Status.CRIT, restarts, msg)
+        if status == "stopped":
+            if self.config.watch != "all" or name in self._seen_online:
+                return CheckResult(key, Status.CRIT, None, f"{prefix} stopped")
+            return CheckResult(key, Status.OK, None, f"{prefix} stopped, not expected to run")
+        if status != "online":
+            # launching, stopping, or "waiting restart" between crashes
+            return CheckResult(key, Status.WARN, restarts, f"{prefix} {status}")
+        self._seen_online.add(name)
+        return CheckResult(key, Status.OK, restarts, f"{prefix} online")

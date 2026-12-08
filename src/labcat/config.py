@@ -77,6 +77,16 @@ class DockerConfig(Model):
     unhealthy_minutes: int = Field(default=5, ge=0)
 
 
+class Pm2Config(Model):
+    enabled: Enabled = "auto"
+    interval: int = Field(default=60, ge=5)
+    # Under nvm, pm2 usually isn't on the PATH a systemd service gets.
+    bin: str = "pm2"
+    watch: Literal["all"] | list[str] = "all"
+    ignore: list[str] = Field(default_factory=list)
+    restart_alert: int = Field(default=3, ge=1)
+
+
 class HttpConfig(Model):
     name: str
     url: str
@@ -101,6 +111,7 @@ class ChecksConfig(Model):
     raid: RaidConfig = Field(default_factory=RaidConfig)
     smart: SmartConfig = Field(default_factory=SmartConfig)
     docker: DockerConfig = Field(default_factory=DockerConfig)
+    pm2: Pm2Config = Field(default_factory=Pm2Config)
     http: list[HttpConfig] = Field(default_factory=list)
     tcp: list[TcpConfig] = Field(default_factory=list)
 
