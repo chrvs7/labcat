@@ -29,6 +29,7 @@ Where alerts go and how often.
 |---|---|---|---|
 | `url` | str | required | An Apprise URL, like discord://id/token or ntfy://topic. Use ${VAR} for secrets. |
 | `min_severity` | warn or crit | `warn` | Only send alerts at this level or worse. Recoveries follow the alert they close. |
+| `crit_ping` | str or none | none | Discord only: who to mention on CRIT alerts, like "@everyone" or "<@&role_id>". |
 
 ## notify.summary
 

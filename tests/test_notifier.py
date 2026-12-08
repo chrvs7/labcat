@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from conftest import Inbox
 
@@ -47,3 +49,18 @@ def test_markdown_puts_host_in_subtext() -> None:
 def test_bad_url_is_a_config_error() -> None:
     with pytest.raises(ConfigError, match="target 1"):
         Notifier([Target(url="not a url")])
+
+
+def test_crit_ping_only_on_crit() -> None:
+    url = "https://discord.com/api/webhooks/1/abc"
+    notifier = Notifier([Target(url=url, crit_ping="@everyone")])
+    dest = notifier._destinations[0]
+    assert dest.loud is not None
+    plugin: Any = next(iter(dest.loud))
+    assert plugin.ping == ["@everyone"]
+    assert plugin.ping_payload("@everyone")["allow_mentions"]["parse"] == ["everyone"]
+
+
+def test_crit_ping_ignored_off_discord(inbox: Inbox) -> None:
+    notifier = Notifier([Target(url=inbox.url(), crit_ping="@everyone")])
+    assert notifier._destinations[0].loud is None

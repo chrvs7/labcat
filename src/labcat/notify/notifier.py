@@ -1,5 +1,6 @@
 import logging
 from dataclasses import dataclass
+from urllib.parse import quote
 
 import apprise
 
@@ -40,6 +41,8 @@ class _Destination:
     min_rank: int
     service: apprise.Apprise
     markdown: bool
+    # same target with a mention, used for CRIT
+    loud: apprise.Apprise | None = None
 
 
 def with_defaults(url: str) -> str:
@@ -66,6 +69,10 @@ class Notifier:
             name = f"target {i} ({masked.split('?')[0]})"
             markdown = "format=markdown" in url
             dest = _Destination(name, MIN_RANK[target.min_severity], service, markdown)
+            if target.crit_ping and plugin.service_name == "Discord":
+                sep = "&" if "?" in url else "?"
+                dest.loud = apprise.Apprise(asset=ASSET)
+                dest.loud.add(f"{url}{sep}ping={quote(target.crit_ping)}")
             self._destinations.append(dest)
 
     async def send(self, note: Note, severity: Status) -> None:

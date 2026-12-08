@@ -7,6 +7,7 @@ notify:
     # Any Apprise URL works. Keep the real ones in .env, not here.
     - url: ${DISCORD_WEBHOOK_URL}
       min_severity: warn
+      crit_ping: "@everyone"
     - url: ${NTFY_URL}
       min_severity: crit
   cooldown_minutes: 30
