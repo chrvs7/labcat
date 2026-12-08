@@ -1,0 +1,33 @@
+[Unit]
+Description=labcat, alert-only monitoring for this server
+Documentation=https://github.com/chrvs7/labcat
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/opt/labcat/bin/labcat run
+Environment=LABCAT_CONFIG=/etc/labcat/config.yaml
+# Webhook URLs and tokens go here as NAME=value, referenced as ${NAME} in the config.
+EnvironmentFile=-/etc/labcat/env
+StateDirectory=labcat
+WorkingDirectory=/var/lib/labcat
+Restart=on-failure
+RestartSec=10
+
+# Runs as root because smartctl and wg talk to hardware and the kernel, but
+# keeps only the capabilities those need:
+#   SYS_RAWIO   smartctl on SATA drives
+#   SYS_ADMIN   smartctl on NVMe drives (their health log is an admin command)
+#   NET_ADMIN   wg show
+#   NET_RAW     ping
+#   SETUID/GID  runuser, for pm2.user
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN CAP_NET_ADMIN CAP_NET_RAW CAP_SETUID CAP_SETGID
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
