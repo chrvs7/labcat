@@ -1,0 +1,28 @@
+services:
+  labcat:
+    image: ghcr.io/chrvs7/labcat:latest
+    build: .
+    restart: unless-stopped
+    environment:
+      DOCKER_HOST: tcp://docker-proxy:2375
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - labcat-data:/data
+    depends_on:
+      - docker-proxy
+
+  # labcat only needs to read container state. The proxy allows GET requests
+  # to /containers and nothing else, so labcat never touches the raw socket.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  labcat-data:
