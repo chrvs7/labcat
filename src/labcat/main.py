@@ -3,9 +3,11 @@ from collections.abc import Callable
 from datetime import timedelta
 
 from labcat.checks.base import Check, CheckResult
+from labcat.checks.command import CommandCheck
 from labcat.checks.disk import DiskCheck
 from labcat.checks.docker import DockerCheck, docker_reachable
 from labcat.checks.http import HttpCheck
+from labcat.checks.ping import PingCheck
 from labcat.checks.pm2 import Pm2Check, pm2_available
 from labcat.checks.raid import RaidCheck, has_arrays
 from labcat.checks.smart import SmartCheck, smartctl_available
@@ -52,6 +54,8 @@ def build_checks(config: Config) -> list[Check]:
         checks.append(SystemdCheck(cfg.systemd))
     checks += [HttpCheck(c) for c in cfg.http]
     checks += [TcpCheck(c) for c in cfg.tcp]
+    checks += [PingCheck(c) for c in cfg.ping]
+    checks += [CommandCheck(c) for c in cfg.command]
     return checks
 
 

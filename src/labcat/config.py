@@ -116,6 +116,24 @@ class TcpConfig(Model):
     timeout: float = Field(default=5, gt=0)
 
 
+class PingConfig(Model):
+    name: str
+    host: str
+    interval: int = Field(default=60, ge=5)
+    count: int = Field(default=3, ge=1, le=20)
+    warn_ms: float | None = None
+    # Losing one packet out of a few is common on wifi and not worth a page.
+    warn_loss: float = Field(default=50, ge=0, le=100)
+
+
+class CommandConfig(Model):
+    name: str
+    # A string is split like a shell would, but it isn't run through a shell.
+    run: str | list[str]
+    interval: int = Field(default=300, ge=5)
+    timeout: float = Field(default=30, gt=0)
+
+
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
     raid: RaidConfig = Field(default_factory=RaidConfig)
@@ -125,11 +143,13 @@ class ChecksConfig(Model):
     systemd: SystemdConfig = Field(default_factory=SystemdConfig)
     http: list[HttpConfig] = Field(default_factory=list)
     tcp: list[TcpConfig] = Field(default_factory=list)
+    ping: list[PingConfig] = Field(default_factory=list)
+    command: list[CommandConfig] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def unique_names(self) -> Self:
         # Names become alert keys, so two checks sharing one would share state.
-        for kind in ("http", "tcp"):
+        for kind in ("http", "tcp", "ping", "command"):
             names = [item.name for item in getattr(self, kind)]
             dupes = sorted({n for n in names if names.count(n) > 1})
             if dupes:
