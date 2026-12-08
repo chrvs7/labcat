@@ -1,3 +1,6 @@
+import asyncio
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -32,3 +35,29 @@ async def test_alerts_still_go_out_when_history_fails(
     await agent.store.close()
     assert inbox.messages == ["[homelab] CRIT raid md0 is inactive"]
     assert "could not write history" in caplog.text
+
+
+async def test_heartbeat_pings_url() -> None:
+    hits: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_address[1]}/ping/abc"
+    agent = Agent(Config.model_validate({"heartbeat": {"url": url, "interval": 30}}))
+    task = asyncio.create_task(agent.heartbeat_loop(url))
+    for _ in range(50):
+        if hits:
+            break
+        await asyncio.sleep(0.05)
+    task.cancel()
+    server.shutdown()
+    assert hits == ["/ping/abc"]

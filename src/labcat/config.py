@@ -52,6 +52,13 @@ class NotifyConfig(Model):
     summary: SummaryConfig = Field(default_factory=SummaryConfig)
 
 
+class HeartbeatConfig(Model):
+    # A dead man's switch URL (healthchecks.io, Uptime Kuma push, ...) that
+    # alerts you when labcat stops checking in.
+    url: str | None = None
+    interval: int = Field(default=300, ge=30)
+
+
 class HistoryConfig(Model):
     enabled: bool = True
     path: Path = Path("labcat.db")
@@ -241,6 +248,7 @@ class Config(Model):
     host_name: str = Field(default_factory=socket.gethostname)
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     history: HistoryConfig = Field(default_factory=HistoryConfig)
+    heartbeat: HeartbeatConfig = Field(default_factory=HeartbeatConfig)
     checks: ChecksConfig = Field(default_factory=ChecksConfig)
 
     @model_validator(mode="after")

@@ -4,6 +4,7 @@ import sqlite3
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+import httpx
 import psutil
 
 from labcat.checks.base import Check, CheckResult, Status, utcnow
@@ -125,6 +126,16 @@ class Agent:
                 log.error("could not prune history: %s", e)
             await asyncio.sleep(PRUNE_EVERY.total_seconds())
 
+    async def heartbeat_loop(self, url: str) -> None:
+        async with httpx.AsyncClient(timeout=10) as client:
+            while True:
+                try:
+                    response = await client.get(url)
+                    response.raise_for_status()
+                except httpx.HTTPError as e:
+                    log.error("heartbeat failed: %s", e)
+                await asyncio.sleep(self.config.heartbeat.interval)
+
     async def summary_loop(self, store: Store) -> None:
         cron = Cron(self.config.notify.summary.cron)
         while True:
@@ -151,17 +162,19 @@ class Agent:
             log.warning("no checks enabled, nothing to do")
             return
         log.info("running %d checks: %s", len(checks), ", ".join(c.name for c in checks))
-        if not self.config.history.enabled:
-            await Scheduler(checks, self.handle).run()
-            return
-        self.store = await Store.open(self.config.history.path)
-        if closed := await self.store.close_orphans(utcnow()):
-            log.info("closed %d incidents left open by the last run", closed)
+        if self.config.history.enabled:
+            self.store = await Store.open(self.config.history.path)
+            if closed := await self.store.close_orphans(utcnow()):
+                log.info("closed %d incidents left open by the last run", closed)
         try:
             async with asyncio.TaskGroup() as group:
                 group.create_task(Scheduler(checks, self.handle).run())
-                group.create_task(self.prune_loop(self.store))
-                if self.config.notify.summary.enabled:
-                    group.create_task(self.summary_loop(self.store))
+                if self.config.heartbeat.url:
+                    group.create_task(self.heartbeat_loop(self.config.heartbeat.url))
+                if self.store:
+                    group.create_task(self.prune_loop(self.store))
+                    if self.config.notify.summary.enabled:
+                        group.create_task(self.summary_loop(self.store))
         finally:
-            await self.store.close()
+            if self.store:
+                await self.store.close()
