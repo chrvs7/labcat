@@ -25,6 +25,7 @@ from labcat.checks.wireguard import WireguardCheck, wg_available
 from labcat.config import Config, Enabled
 from labcat.cron import Cron
 from labcat.notify.notifier import Notifier
+from labcat.plugins import load_plugins
 from labcat.scheduler import Scheduler
 from labcat.state import StateEngine
 from labcat.store import Store
@@ -83,6 +84,7 @@ def build_checks(config: Config) -> list[Check]:
             log.error("skipping minecraft checks: install labcat[minecraft] for them")
         else:
             checks += [MinecraftCheck(c) for c in cfg.minecraft]
+    checks += load_plugins(cfg.plugins)
     return checks
 
 

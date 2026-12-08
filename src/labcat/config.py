@@ -235,6 +235,8 @@ class ChecksConfig(Model):
     command: list[CommandConfig] = Field(default_factory=list)
     minecraft: list[MinecraftConfig] = Field(default_factory=list)
     jellyfin: list[JellyfinConfig] = Field(default_factory=list)
+    # Checks from other packages, by entry point name. Each one validates its own options.
+    plugins: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def unique_names(self) -> Self:
