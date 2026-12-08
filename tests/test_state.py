@@ -112,7 +112,6 @@ def test_vanished_key_closes_incident() -> None:
     alerts = eng.process("docker", [CheckResult("docker.web", Status.OK, None, "ok", later)])
     texts = [a.text for a in alerts]
     assert texts == ["[homelab] OK docker old no longer reported, closed after 5m"]
-    assert eng.open_incidents() == []
 
 
 def test_vanished_key_kept_when_check_partly_unknown() -> None:
@@ -120,7 +119,11 @@ def test_vanished_key_kept_when_check_partly_unknown() -> None:
     eng.process("docker", [CheckResult("docker.old", Status.CRIT, None, "docker old exited", T0)])
     down = CheckResult("docker", Status.UNKNOWN, None, "docker api unreachable", T0)
     assert eng.process("docker", [down]) == []
-    assert eng.open_incidents() == ["docker.old"]
+    # Still open: once it's back it gets a recovery, not silence.
+    back = CheckResult(
+        "docker.old", Status.OK, None, "docker old running", T0 + timedelta(minutes=3)
+    )
+    assert [a.kind for a in eng.process("docker", [back])] == ["recover"]
 
 
 def test_format_duration() -> None:

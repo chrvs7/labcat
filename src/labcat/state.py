@@ -80,9 +80,6 @@ class StateEngine:
                     alerts.append(alert)
         return alerts
 
-    def open_incidents(self) -> list[str]:
-        return sorted(k for k, t in self._tracks.items() if t.alerting)
-
     def _update(self, result: CheckResult) -> Alert | None:
         if result.status is Status.UNKNOWN:
             log.info("%s unknown: %s", result.check, result.message)
