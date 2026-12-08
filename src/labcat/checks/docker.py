@@ -90,8 +90,6 @@ class DockerCheck(Check):
         key = f"docker.{name}"
         prefix = f"docker {name}"
         state = info["State"]
-        # The value is the lifetime total, so history can count restarts over
-        # any period. The message talks about the last hour.
         total = info["RestartCount"]
         restarts, span = self._restarts.update(name, total, now)
 

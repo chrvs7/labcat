@@ -91,8 +91,6 @@ class Pm2Check(Check):
         prefix = f"pm2 {name}"
         status = env["status"]
         exit_code = env.get("exit_code")
-        # The value is the lifetime total, so history can count restarts over
-        # any period. The message talks about the last hour.
         total = env["restart_time"]
         restarts, span = self._restarts.update(name, total, now)
 

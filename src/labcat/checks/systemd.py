@@ -87,8 +87,6 @@ class SystemdCheck(Check):
         prefix = f"systemd {name}"
         active, sub = unit["ActiveState"], unit["SubState"]
         listed = name in self.config.units
-        # The value is the lifetime total, so history can count restarts over
-        # any period. The message talks about the last hour.
         total = int(unit.get("NRestarts", 0))
         restarts, span = self._restarts.update(name, total, now)
 

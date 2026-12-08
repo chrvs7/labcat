@@ -10,6 +10,9 @@ class RestartCounter:
     Docker, pm2 and systemd all only report how many times something has
     restarted ever, so keep samples per name and diff against the oldest one
     still inside the window.
+
+    Checks report the lifetime total as their result value, not this hourly
+    count, so history can work out restarts over any period.
     """
 
     def __init__(self, window: timedelta = WINDOW) -> None:
