@@ -52,6 +52,19 @@ class RaidConfig(Model):
     interval: int = Field(default=60, ge=5)
 
 
+class SmartConfig(Model):
+    enabled: Enabled = "auto"
+    # SMART data changes slowly and some drives wake up to answer.
+    interval: int = Field(default=3600, ge=60)
+    devices: Literal["auto"] | list[str] = "auto"
+    timeout: float = Field(default=30, gt=0)
+    temp_warn: int = 50
+    temp_crit: int = 60
+    # NVMe drives run a lot hotter than spinning disks and that's normal.
+    nvme_temp_warn: int = 70
+    nvme_temp_crit: int = 80
+
+
 class DockerConfig(Model):
     enabled: Enabled = "auto"
     interval: int = Field(default=60, ge=5)
@@ -86,6 +99,7 @@ class TcpConfig(Model):
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
     raid: RaidConfig = Field(default_factory=RaidConfig)
+    smart: SmartConfig = Field(default_factory=SmartConfig)
     docker: DockerConfig = Field(default_factory=DockerConfig)
     http: list[HttpConfig] = Field(default_factory=list)
     tcp: list[TcpConfig] = Field(default_factory=list)

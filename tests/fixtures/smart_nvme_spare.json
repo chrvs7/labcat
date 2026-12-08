@@ -1,0 +1,136 @@
+{
+  "json_format_version": [
+    1,
+    0
+  ],
+  "smartctl": {
+    "version": [
+      7,
+      4
+    ],
+    "pre_release": false,
+    "svn_revision": "5530",
+    "platform_info": "x86_64-linux-7.0.0-38-generic",
+    "build_info": "(local build)",
+    "argv": [
+      "smartctl",
+      "--json",
+      "-a",
+      "/dev/nvme0"
+    ],
+    "exit_status": 8
+  },
+  "local_time": {
+    "time_t": 1796759713,
+    "asctime": "Tue Dec  8 19:55:13 2026 UTC"
+  },
+  "device": {
+    "name": "/dev/nvme0",
+    "info_name": "/dev/nvme0",
+    "type": "nvme",
+    "protocol": "NVMe"
+  },
+  "model_name": "WDC WDS500G2B0C-00PXH0",
+  "serial_number": "XXXXXXXX",
+  "firmware_version": "233010WD",
+  "nvme_pci_vendor": {
+    "id": 5559,
+    "subsystem_id": 5559
+  },
+  "nvme_ieee_oui_identifier": 6980,
+  "nvme_total_capacity": 500107862016,
+  "nvme_unallocated_capacity": 0,
+  "nvme_controller_id": 1,
+  "nvme_version": {
+    "string": "1.4",
+    "value": 66560
+  },
+  "nvme_number_of_namespaces": 1,
+  "nvme_namespaces": [
+    {
+      "id": 1,
+      "size": {
+        "blocks": 976773168,
+        "bytes": 500107862016
+      },
+      "capacity": {
+        "blocks": 976773168,
+        "bytes": 500107862016
+      },
+      "utilization": {
+        "blocks": 976773168,
+        "bytes": 500107862016
+      },
+      "formatted_lba_size": 512,
+      "eui64": {
+        "oui": 0,
+        "ext_id": 0
+      }
+    }
+  ],
+  "user_capacity": {
+    "blocks": 976773168,
+    "bytes": 500107862016
+  },
+  "logical_block_size": 512,
+  "smart_support": {
+    "available": true,
+    "enabled": true
+  },
+  "smart_status": {
+    "passed": false,
+    "nvme": {
+      "value": 1
+    }
+  },
+  "nvme_smart_health_information_log": {
+    "critical_warning": 1,
+    "temperature": 33,
+    "available_spare": 4,
+    "available_spare_threshold": 10,
+    "percentage_used": 20,
+    "data_units_read": 131181457,
+    "data_units_written": 195760759,
+    "host_reads": 1279724063,
+    "host_writes": 1887271319,
+    "controller_busy_time": 10868,
+    "power_cycles": 1131,
+    "power_on_hours": 26223,
+    "unsafe_shutdowns": 519,
+    "media_errors": 0,
+    "num_err_log_entries": 1,
+    "warning_temp_time": 0,
+    "critical_comp_time": 0
+  },
+  "temperature": {
+    "current": 33
+  },
+  "power_cycle_count": 1131,
+  "power_on_time": {
+    "hours": 26223
+  },
+  "nvme_error_information_log": {
+    "size": 256,
+    "read": 16,
+    "unread": 0
+  },
+  "nvme_self_test_log": {
+    "current_self_test_operation": {
+      "value": 0,
+      "string": "No self-test in progress"
+    },
+    "table": [
+      {
+        "self_test_code": {
+          "value": 1,
+          "string": "Short"
+        },
+        "self_test_result": {
+          "value": 1,
+          "string": "Aborted: Self-test command"
+        },
+        "power_on_hours": 19467
+      }
+    ]
+  }
+}

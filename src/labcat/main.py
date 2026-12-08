@@ -7,6 +7,7 @@ from labcat.checks.disk import DiskCheck
 from labcat.checks.docker import DockerCheck, docker_reachable
 from labcat.checks.http import HttpCheck
 from labcat.checks.raid import RaidCheck, has_arrays
+from labcat.checks.smart import SmartCheck, smartctl_available
 from labcat.checks.tcp import TcpCheck
 from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
@@ -32,6 +33,8 @@ def build_checks(config: Config) -> list[Check]:
         checks.append(DiskCheck(cfg.disk))
     if wanted("raid", cfg.raid.enabled, has_arrays, "no md arrays in /proc/mdstat"):
         checks.append(RaidCheck(cfg.raid))
+    if wanted("smart", cfg.smart.enabled, smartctl_available, "smartctl not installed"):
+        checks.append(SmartCheck(cfg.smart))
     docker = cfg.docker
     if wanted(
         "docker",
