@@ -16,6 +16,7 @@ from labcat.checks.system import SystemCheck
 from labcat.checks.systemd import SystemdCheck, systemd_available
 from labcat.checks.tailscale import TailscaleCheck, tailscale_available
 from labcat.checks.tcp import TcpCheck
+from labcat.checks.wireguard import WireguardCheck, wg_available
 from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
 from labcat.scheduler import Scheduler
@@ -60,6 +61,8 @@ def build_checks(config: Config) -> list[Check]:
     ts = cfg.tailscale
     if wanted("tailscale", ts.enabled, tailscale_available, "tailscale not installed"):
         checks.append(TailscaleCheck(ts))
+    if wanted("wireguard", cfg.wireguard.enabled, wg_available, "wg not installed"):
+        checks.append(WireguardCheck(cfg.wireguard))
     checks += [HttpCheck(c) for c in cfg.http]
     checks += [TcpCheck(c) for c in cfg.tcp]
     checks += [PingCheck(c) for c in cfg.ping]

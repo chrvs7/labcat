@@ -1,0 +1,1 @@
+Unable to access interface wg0: Operation not permitted

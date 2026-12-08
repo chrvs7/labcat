@@ -118,6 +118,21 @@ class TailscaleConfig(Model):
     key_expiry_days: int = Field(default=14, ge=0)
 
 
+class WireguardPeer(Model):
+    name: str
+    public_key: str
+
+
+class WireguardConfig(Model):
+    enabled: Enabled = "auto"
+    interval: int = Field(default=60, ge=5)
+    # Empty means every peer with persistent-keepalive set, since those are
+    # the tunnels that are supposed to stay up.
+    peers: list[WireguardPeer] = Field(default_factory=list)
+    # Active tunnels re-handshake every 2 minutes.
+    handshake_minutes: int = Field(default=5, ge=3)
+
+
 class HttpConfig(Model):
     name: str
     url: str
@@ -181,6 +196,7 @@ class ChecksConfig(Model):
     pm2: Pm2Config = Field(default_factory=Pm2Config)
     systemd: SystemdConfig = Field(default_factory=SystemdConfig)
     tailscale: TailscaleConfig = Field(default_factory=TailscaleConfig)
+    wireguard: WireguardConfig = Field(default_factory=WireguardConfig)
     http: list[HttpConfig] = Field(default_factory=list)
     tcp: list[TcpConfig] = Field(default_factory=list)
     ping: list[PingConfig] = Field(default_factory=list)
