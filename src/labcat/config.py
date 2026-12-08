@@ -55,7 +55,9 @@ class RaidConfig(Model):
 class DockerConfig(Model):
     enabled: Enabled = "auto"
     interval: int = Field(default=60, ge=5)
-    host: str = "unix:///var/run/docker.sock"
+    host: str = Field(
+        default_factory=lambda: os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock")
+    )
     watch: Literal["all"] | list[str] = "all"
     ignore: list[str] = Field(default_factory=list)
     restart_alert: int = Field(default=3, ge=1)

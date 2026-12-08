@@ -60,3 +60,10 @@ def test_duplicate_check_names(tmp_path: Path) -> None:
     )
     with pytest.raises(ConfigError, match="duplicate tcp check names: mc"):
         load_config(write(tmp_path, text))
+
+
+def test_docker_host_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DOCKER_HOST", "tcp://docker-proxy:2375")
+    assert load_config(write(tmp_path, "")).checks.docker.host == "tcp://docker-proxy:2375"
+    monkeypatch.delenv("DOCKER_HOST")
+    assert load_config(write(tmp_path, "")).checks.docker.host == "unix:///var/run/docker.sock"
