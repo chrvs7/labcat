@@ -5,7 +5,9 @@ from datetime import timedelta
 from labcat.checks.base import Check, CheckResult
 from labcat.checks.disk import DiskCheck
 from labcat.checks.docker import DockerCheck, docker_reachable
+from labcat.checks.http import HttpCheck
 from labcat.checks.raid import RaidCheck, has_arrays
+from labcat.checks.tcp import TcpCheck
 from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
 from labcat.scheduler import Scheduler
@@ -38,6 +40,8 @@ def build_checks(config: Config) -> list[Check]:
         f"{docker.host} not reachable",
     ):
         checks.append(DockerCheck(docker))
+    checks += [HttpCheck(c) for c in cfg.http]
+    checks += [TcpCheck(c) for c in cfg.tcp]
     return checks
 
 

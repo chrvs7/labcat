@@ -50,3 +50,13 @@ def test_invalid_yaml(tmp_path: Path) -> None:
 def test_missing_file(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="not found"):
         load_config(tmp_path / "nope.yaml")
+
+
+def test_duplicate_check_names(tmp_path: Path) -> None:
+    text = (
+        "checks:\n  tcp:\n"
+        "    - {name: mc, host: localhost, port: 25565}\n"
+        "    - {name: mc, host: localhost, port: 25566}\n"
+    )
+    with pytest.raises(ConfigError, match="duplicate tcp check names: mc"):
+        load_config(write(tmp_path, text))

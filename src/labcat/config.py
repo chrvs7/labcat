@@ -2,10 +2,10 @@ import os
 import re
 import socket
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 ENV_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
@@ -62,10 +62,41 @@ class DockerConfig(Model):
     unhealthy_minutes: int = Field(default=5, ge=0)
 
 
+class HttpConfig(Model):
+    name: str
+    url: str
+    interval: int = Field(default=60, ge=5)
+    timeout: float = Field(default=10, gt=0)
+    expect_status: int = 200
+    keyword: str | None = None
+    warn_ms: int | None = None
+    verify_tls: bool = True
+
+
+class TcpConfig(Model):
+    name: str
+    host: str
+    port: int = Field(ge=1, le=65535)
+    interval: int = Field(default=60, ge=5)
+    timeout: float = Field(default=5, gt=0)
+
+
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
     raid: RaidConfig = Field(default_factory=RaidConfig)
     docker: DockerConfig = Field(default_factory=DockerConfig)
+    http: list[HttpConfig] = Field(default_factory=list)
+    tcp: list[TcpConfig] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def unique_names(self) -> Self:
+        # Names become alert keys, so two checks sharing one would share state.
+        for kind in ("http", "tcp"):
+            names = [item.name for item in getattr(self, kind)]
+            dupes = sorted({n for n in names if names.count(n) > 1})
+            if dupes:
+                raise ValueError(f"duplicate {kind} check names: {', '.join(dupes)}")
+        return self
 
 
 class Config(Model):
