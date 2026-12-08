@@ -1,5 +1,4 @@
 import logging
-from collections import deque
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -7,11 +6,11 @@ import httpx
 
 from labcat.checks.base import Check, CheckResult, Status, utcnow
 from labcat.config import DockerConfig
+from labcat.restarts import RestartCounter
 from labcat.state import format_duration
 
 log = logging.getLogger(__name__)
 
-RESTART_WINDOW = timedelta(hours=1)
 ALWAYS_RUNNING_POLICIES = {"always", "unless-stopped"}
 
 
@@ -44,7 +43,7 @@ class DockerCheck(Check):
         self.config = config
         self.interval = config.interval
         self.client = client or make_client(config.host)
-        self._restarts: dict[str, deque[tuple[datetime, int]]] = {}
+        self._restarts = RestartCounter()
         self._unhealthy_since: dict[str, datetime] = {}
         self._seen_running: set[str] = set()
 
@@ -91,7 +90,7 @@ class DockerCheck(Check):
         key = f"docker.{name}"
         prefix = f"docker {name}"
         state = info["State"]
-        restarts, span = self._count_restarts(name, info["RestartCount"], now)
+        restarts, span = self._restarts.update(name, info["RestartCount"], now)
 
         if restarts >= self.config.restart_alert:
             msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
@@ -139,15 +138,3 @@ class DockerCheck(Check):
         if policy in ALWAYS_RUNNING_POLICIES:
             return True
         return policy == "on-failure" and bool(info["State"]["ExitCode"])
-
-    def _count_restarts(self, name: str, count: int, now: datetime) -> tuple[int, timedelta]:
-        # RestartCount is a lifetime total, so keep samples and diff against
-        # the oldest one inside the window.
-        samples = self._restarts.setdefault(name, deque())
-        if samples and count < samples[-1][1]:
-            samples.clear()  # container was recreated
-        samples.append((now, count))
-        while len(samples) > 1 and samples[1][0] <= now - RESTART_WINDOW:
-            samples.popleft()
-        first_time, first_count = samples[0]
-        return count - first_count, now - first_time
