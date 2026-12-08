@@ -17,10 +17,10 @@ class Check(ABC):
 
 @dataclass
 class CheckResult:
-    check: str           # "zfs.tank"
-    status: Status       # OK, WARN, CRIT or UNKNOWN
+    check: str  # "zfs.tank"
+    status: Status  # OK, WARN, CRIT or UNKNOWN
     value: float | None  # a number worth keeping in history, if there is one
-    message: str         # "zfs tank degraded"
+    message: str  # "zfs tank degraded"
     timestamp: datetime  # filled in for you
 ```
 
