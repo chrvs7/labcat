@@ -2,9 +2,11 @@ import asyncio
 import logging
 import sqlite3
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 
-from labcat.checks.base import Check, CheckResult, utcnow
+import psutil
+
+from labcat.checks.base import Check, CheckResult, Status, utcnow
 from labcat.checks.command import CommandCheck
 from labcat.checks.disk import DiskCheck
 from labcat.checks.docker import DockerCheck, docker_reachable
@@ -20,10 +22,12 @@ from labcat.checks.tailscale import TailscaleCheck, tailscale_available
 from labcat.checks.tcp import TcpCheck
 from labcat.checks.wireguard import WireguardCheck, wg_available
 from labcat.config import Config, Enabled
+from labcat.cron import Cron
 from labcat.notify.notifier import Notifier
 from labcat.scheduler import Scheduler
 from labcat.state import StateEngine
 from labcat.store import Store
+from labcat.summary import build_summary
 
 log = logging.getLogger(__name__)
 
@@ -121,6 +125,26 @@ class Agent:
                 log.error("could not prune history: %s", e)
             await asyncio.sleep(PRUNE_EVERY.total_seconds())
 
+    async def summary_loop(self, store: Store) -> None:
+        cron = Cron(self.config.notify.summary.cron)
+        while True:
+            # Wake just after each minute starts and see if the cron matches.
+            now = datetime.now().astimezone()
+            await asyncio.sleep(60 - now.second - now.microsecond / 1e6 + 0.5)
+            now = datetime.now().astimezone().replace(second=0, microsecond=0)
+            if not cron.matches(now):
+                continue
+            since = cron.previous(now) or now - timedelta(days=7)
+            uptime = utcnow() - datetime.fromtimestamp(psutil.boot_time()).astimezone()
+            try:
+                text = await build_summary(store, self.config.host_name, since, now, uptime)
+            except sqlite3.Error as e:
+                log.error("could not build summary: %s", e)
+                continue
+            log.info("sending summary")
+            # Routed like a warning: a crit-only target is asking not to be bothered.
+            await self.notifier.send(text, Status.WARN)
+
     async def run(self) -> None:
         checks = build_checks(self.config)
         if not checks:
@@ -135,5 +159,7 @@ class Agent:
             async with asyncio.TaskGroup() as group:
                 group.create_task(Scheduler(checks, self.handle).run())
                 group.create_task(self.prune_loop(self.store))
+                if self.config.notify.summary.enabled:
+                    group.create_task(self.summary_loop(self.store))
         finally:
             await self.store.close()

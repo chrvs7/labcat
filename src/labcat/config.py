@@ -5,7 +5,16 @@ from pathlib import Path
 from typing import Any, Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+
+from labcat.cron import Cron
 
 ENV_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
@@ -26,7 +35,14 @@ class Target(Model):
 
 class SummaryConfig(Model):
     enabled: bool = False
+    # In the host's local time zone.
     cron: str = "0 18 * * SUN"
+
+    @field_validator("cron")
+    @classmethod
+    def valid_cron(cls, value: str) -> str:
+        Cron(value)
+        return value
 
 
 class NotifyConfig(Model):
@@ -226,6 +242,12 @@ class Config(Model):
     notify: NotifyConfig = Field(default_factory=NotifyConfig)
     history: HistoryConfig = Field(default_factory=HistoryConfig)
     checks: ChecksConfig = Field(default_factory=ChecksConfig)
+
+    @model_validator(mode="after")
+    def summary_needs_history(self) -> Self:
+        if self.notify.summary.enabled and not self.history.enabled:
+            raise ValueError("notify.summary is built from history, so history must be enabled")
+        return self
 
 
 def expand_env(value: Any) -> Any:

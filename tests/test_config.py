@@ -67,3 +67,15 @@ def test_docker_host_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     assert load_config(write(tmp_path, "")).checks.docker.host == "tcp://docker-proxy:2375"
     monkeypatch.delenv("DOCKER_HOST")
     assert load_config(write(tmp_path, "")).checks.docker.host == "unix:///var/run/docker.sock"
+
+
+def test_bad_summary_cron(tmp_path: Path) -> None:
+    path = write(tmp_path, "notify:\n  summary:\n    enabled: true\n    cron: '0 18 * *'\n")
+    with pytest.raises(ConfigError, match="cron needs 5 fields"):
+        load_config(path)
+
+
+def test_summary_needs_history(tmp_path: Path) -> None:
+    text = "history:\n  enabled: false\nnotify:\n  summary:\n    enabled: true\n"
+    with pytest.raises(ConfigError, match="history must be enabled"):
+        load_config(write(tmp_path, text))
