@@ -90,17 +90,20 @@ class DockerCheck(Check):
         key = f"docker.{name}"
         prefix = f"docker {name}"
         state = info["State"]
-        restarts, span = self._restarts.update(name, info["RestartCount"], now)
+        # The value is the lifetime total, so history can count restarts over
+        # any period. The message talks about the last hour.
+        total = info["RestartCount"]
+        restarts, span = self._restarts.update(name, total, now)
 
         if restarts >= self.config.restart_alert:
             msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
             if state["ExitCode"]:
                 msg += f", last exit code {state['ExitCode']}"
-            return CheckResult(key, Status.CRIT, restarts, msg)
+            return CheckResult(key, Status.CRIT, total, msg)
 
         if state["Restarting"]:
             msg = f"{prefix} restarting, last exit code {state['ExitCode']}"
-            return CheckResult(key, Status.WARN, restarts, msg)
+            return CheckResult(key, Status.WARN, total, msg)
 
         if not state["Running"]:
             self._unhealthy_since.pop(name, None)
@@ -127,7 +130,7 @@ class DockerCheck(Check):
 
         self._unhealthy_since.pop(name, None)
         suffix = f" ({health['Status']})" if health else ""
-        return CheckResult(key, Status.OK, restarts, f"{prefix} running{suffix}")
+        return CheckResult(key, Status.OK, total, f"{prefix} running{suffix}")
 
     def _expected_running(self, name: str, info: dict[str, Any]) -> bool:
         # With watch: all, old containers that were never meant to run

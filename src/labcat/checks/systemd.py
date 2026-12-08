@@ -87,18 +87,21 @@ class SystemdCheck(Check):
         prefix = f"systemd {name}"
         active, sub = unit["ActiveState"], unit["SubState"]
         listed = name in self.config.units
-        restarts, span = self._restarts.update(name, int(unit.get("NRestarts", 0)), now)
+        # The value is the lifetime total, so history can count restarts over
+        # any period. The message talks about the last hour.
+        total = int(unit.get("NRestarts", 0))
+        restarts, span = self._restarts.update(name, total, now)
 
         if unit["LoadState"] == "not-found":
             return CheckResult(key, Status.CRIT, None, f"{prefix} not found")
         if active == "failed":
-            return CheckResult(key, Status.CRIT, restarts, f"{prefix} failed ({unit['Result']})")
+            return CheckResult(key, Status.CRIT, total, f"{prefix} failed ({unit['Result']})")
         if restarts >= self.config.restart_alert:
             msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
-            return CheckResult(key, Status.CRIT, restarts, msg)
+            return CheckResult(key, Status.CRIT, total, msg)
         if sub == "auto-restart":
             msg = f"{prefix} restarting after {unit['Result']}"
-            return CheckResult(key, Status.WARN, restarts, msg)
+            return CheckResult(key, Status.WARN, total, msg)
         if listed and active != "active":
-            return CheckResult(key, Status.CRIT, restarts, f"{prefix} {active} ({sub})")
-        return CheckResult(key, Status.OK, restarts, f"{prefix} {active} ({sub})")
+            return CheckResult(key, Status.CRIT, total, f"{prefix} {active} ({sub})")
+        return CheckResult(key, Status.OK, total, f"{prefix} {active} ({sub})")

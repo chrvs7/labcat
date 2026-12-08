@@ -65,14 +65,15 @@ def test_restart_loop_counts_within_window() -> None:
 
 
 def test_old_restarts_fall_out_of_window() -> None:
-    check = DockerCheck(DockerConfig(restart_alert=3), serve(FIXTURE))
+    # 3 restarts total but only 1 in the last hour, so no loop at restart_alert=2.
+    check = DockerCheck(DockerConfig(restart_alert=2), serve(FIXTURE))
     info = inspect("jellyfin")
     for minute, count in [(0, 0), (30, 2), (90, 3)]:
         result = check.evaluate(
             "jf", {**info, "RestartCount": count}, T0 + timedelta(minutes=minute)
         )
     assert result.status is Status.OK
-    assert result.value == 1
+    assert result.value == 3
 
 
 def test_recreated_container_resets_count() -> None:

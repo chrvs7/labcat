@@ -71,22 +71,23 @@ class Pm2Check(Check):
         prefix = f"pm2 {name}"
         status = env["status"]
         exit_code = env.get("exit_code")
-        restarts, span = self._restarts.update(name, env["restart_time"], now)
+        # The value is the lifetime total, so history can count restarts over
+        # any period. The message talks about the last hour.
+        total = env["restart_time"]
+        restarts, span = self._restarts.update(name, total, now)
 
         # pm2 gives up after too many fast crashes and leaves the app errored.
         if status == "errored":
-            return CheckResult(
-                key, Status.CRIT, restarts, f"{prefix} errored (exit code {exit_code})"
-            )
+            return CheckResult(key, Status.CRIT, total, f"{prefix} errored (exit code {exit_code})")
         if restarts >= self.config.restart_alert:
             msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
-            return CheckResult(key, Status.CRIT, restarts, msg)
+            return CheckResult(key, Status.CRIT, total, msg)
         if status == "stopped":
             if self.config.watch != "all" or name in self._seen_online:
                 return CheckResult(key, Status.CRIT, None, f"{prefix} stopped")
             return CheckResult(key, Status.OK, None, f"{prefix} stopped, not expected to run")
         if status != "online":
             # launching, stopping, or "waiting restart" between crashes
-            return CheckResult(key, Status.WARN, restarts, f"{prefix} {status}")
+            return CheckResult(key, Status.WARN, total, f"{prefix} {status}")
         self._seen_online.add(name)
-        return CheckResult(key, Status.OK, restarts, f"{prefix} online")
+        return CheckResult(key, Status.OK, total, f"{prefix} online")
