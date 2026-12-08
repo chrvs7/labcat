@@ -11,6 +11,7 @@ from labcat.checks.ping import PingCheck
 from labcat.checks.pm2 import Pm2Check, pm2_available
 from labcat.checks.raid import RaidCheck, has_arrays
 from labcat.checks.smart import SmartCheck, smartctl_available
+from labcat.checks.system import SystemCheck
 from labcat.checks.systemd import SystemdCheck, systemd_available
 from labcat.checks.tcp import TcpCheck
 from labcat.config import Config, Enabled
@@ -35,6 +36,8 @@ def build_checks(config: Config) -> list[Check]:
     checks: list[Check] = []
     if cfg.disk.enabled:
         checks.append(DiskCheck(cfg.disk))
+    if cfg.system.enabled:
+        checks.append(SystemCheck(cfg.system))
     if wanted("raid", cfg.raid.enabled, has_arrays, "no md arrays in /proc/mdstat"):
         checks.append(RaidCheck(cfg.raid))
     if wanted("smart", cfg.smart.enabled, smartctl_available, "smartctl not installed"):

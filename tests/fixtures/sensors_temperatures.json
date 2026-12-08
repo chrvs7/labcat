@@ -1,0 +1,150 @@
+{
+ "acpitz_0": [
+  {
+   "label": "",
+   "current": 16.8,
+   "high": null,
+   "critical": null
+  }
+ ],
+ "acpitz_1": [
+  {
+   "label": "",
+   "current": 16.8,
+   "high": null,
+   "critical": null
+  }
+ ],
+ "acpitz_2": [
+  {
+   "label": "",
+   "current": 27.8,
+   "high": null,
+   "critical": null
+  }
+ ],
+ "nvme": [
+  {
+   "label": "Composite",
+   "current": 32.85,
+   "high": 79.85,
+   "critical": 84.85
+  },
+  {
+   "label": "Composite",
+   "current": 37.85,
+   "high": 79.85,
+   "critical": 84.85
+  },
+  {
+   "label": "Sensor 1",
+   "current": 43.85,
+   "high": null,
+   "critical": null
+  }
+ ],
+ "gigabyte_wmi": [
+  {
+   "label": "",
+   "current": 27.0,
+   "high": null,
+   "critical": null
+  },
+  {
+   "label": "",
+   "current": 37.0,
+   "high": null,
+   "critical": null
+  },
+  {
+   "label": "",
+   "current": 37.0,
+   "high": null,
+   "critical": null
+  },
+  {
+   "label": "",
+   "current": 30.0,
+   "high": null,
+   "critical": null
+  },
+  {
+   "label": "",
+   "current": 33.0,
+   "high": null,
+   "critical": null
+  },
+  {
+   "label": "",
+   "current": 31.0,
+   "high": null,
+   "critical": null
+  }
+ ],
+ "jc42": [
+  {
+   "label": "",
+   "current": 32.75,
+   "high": 0.0,
+   "critical": 0.0
+  },
+  {
+   "label": "",
+   "current": 31.75,
+   "high": 0.0,
+   "critical": 0.0
+  }
+ ],
+ "iwlwifi_1_3": [
+  {
+   "label": "",
+   "current": 32.0,
+   "high": null,
+   "critical": null
+  }
+ ],
+ "coretemp": [
+  {
+   "label": "Package id 0",
+   "current": 37.0,
+   "high": 100.0,
+   "critical": 100.0
+  },
+  {
+   "label": "Core 0",
+   "current": 36.0,
+   "high": 100.0,
+   "critical": 100.0
+  },
+  {
+   "label": "Core 1",
+   "current": 36.0,
+   "high": 100.0,
+   "critical": 100.0
+  },
+  {
+   "label": "Core 2",
+   "current": 40.0,
+   "high": 100.0,
+   "critical": 100.0
+  },
+  {
+   "label": "Core 3",
+   "current": 33.0,
+   "high": 100.0,
+   "critical": 100.0
+  },
+  {
+   "label": "Core 4",
+   "current": 34.0,
+   "high": 100.0,
+   "critical": 100.0
+  },
+  {
+   "label": "Core 5",
+   "current": 33.0,
+   "high": 100.0,
+   "critical": 100.0
+  }
+ ]
+}

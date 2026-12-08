@@ -47,6 +47,19 @@ class DiskConfig(Model):
     crit: float = Field(default=90, gt=0, le=100)
 
 
+class SystemConfig(Model):
+    enabled: bool = True
+    interval: int = Field(default=60, ge=5)
+    # CPU is averaged over the interval. Busy is fine, so this only warns.
+    cpu_warn: float = Field(default=95, gt=0, le=100)
+    memory_warn: float = Field(default=90, gt=0, le=100)
+    memory_crit: float = Field(default=95, gt=0, le=100)
+    # 5 minute load average divided by the number of cores.
+    load_warn: float = Field(default=2.0, gt=0)
+    temp_warn: float = 85
+    temp_crit: float = 95
+
+
 class RaidConfig(Model):
     enabled: Enabled = "auto"
     interval: int = Field(default=60, ge=5)
@@ -136,6 +149,7 @@ class CommandConfig(Model):
 
 class ChecksConfig(Model):
     disk: DiskConfig = Field(default_factory=DiskConfig)
+    system: SystemConfig = Field(default_factory=SystemConfig)
     raid: RaidConfig = Field(default_factory=RaidConfig)
     smart: SmartConfig = Field(default_factory=SmartConfig)
     docker: DockerConfig = Field(default_factory=DockerConfig)
