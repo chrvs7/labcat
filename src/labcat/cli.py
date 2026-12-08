@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
             logging.basicConfig(
                 level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
             )
+            # httpx logs every request at INFO, which buries the lines that matter
+            logging.getLogger("httpx").setLevel(logging.WARNING)
             asyncio.run(Agent(config).run())
         elif args.command == "test-notify":
             return asyncio.run(test_notify(config))
