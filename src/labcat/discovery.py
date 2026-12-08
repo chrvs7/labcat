@@ -132,7 +132,9 @@ def render(host: Host) -> str:
         "",
         "checks:",
         "  disk:",
-        f"    mounts: [{', '.join(map(quote, host.mounts))}]",
+        f"    mounts: [{', '.join(map(quote, host.mounts))}]"
+        if host.mounts
+        else "    enabled: false  # no filesystems on block devices found",
         "  raid:",
         "    enabled: "
         + flag(
@@ -158,7 +160,8 @@ def render(host: Host) -> str:
         "  pm2:",
         "    enabled: " + flag(host.pm2, "pm2 found" if host.pm2 else "pm2 not installed"),
         "  systemd:",
-        "    enabled: " + flag(host.systemd, "alerts on any failed unit"),
+        "    enabled: "
+        + flag(host.systemd, "alerts on any failed unit" if host.systemd else "not running"),
         "  tailscale:",
         "    enabled: " + flag(host.tailscale, "installed" if host.tailscale else "not installed"),
         "  wireguard:",

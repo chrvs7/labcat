@@ -35,6 +35,7 @@ def test_bare_vm(tmp_path: Path) -> None:
     path = tmp_path / "config.yaml"
     path.write_text(render(Host(name="vm", mounts=["/"])))
     checks = load_config(path).checks
+    assert checks.disk.mounts == ["/"]
     assert checks.smart.enabled is False
     assert checks.docker.enabled is False
     assert checks.tcp == []
@@ -44,3 +45,11 @@ def test_discover_this_host() -> None:
     host = discover()
     assert "/" in host.mounts
     assert all(0 < port < 32768 for port, _ in host.ports)
+
+
+def test_container_without_mounts(tmp_path: Path) -> None:
+    path = tmp_path / "config.yaml"
+    text = render(Host(name="box"))
+    assert "enabled: false  # not running" in text
+    path.write_text(text)
+    assert load_config(path).checks.disk.enabled is False
