@@ -24,3 +24,23 @@ def test_test_notify(tmp_path: Path, inbox: Inbox, capsys: pytest.CaptureFixture
 def test_config_error_exit_code(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["-c", str(tmp_path / "missing.yaml"), "test-notify"]) == 2
     assert "not found" in capsys.readouterr().err
+
+
+def test_init_then_check_config(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    config = tmp_path / "config.yaml"
+    assert main(["-c", str(config), "init"]) == 0
+    assert main(["-c", str(config), "init"]) == 1
+    assert "already exists" in capsys.readouterr().err
+    assert main(["-c", str(config), "check-config"]) == 0
+    out = capsys.readouterr().out
+    assert "config ok: 0 notify targets" in out
+    assert "disk every 300s" in out
+
+
+def test_check_config_rejects_bad_target(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text("notify:\n  targets:\n    - url: not-a-url\n")
+    assert main(["-c", str(config), "check-config"]) == 2
+    assert "not a URL apprise understands" in capsys.readouterr().err

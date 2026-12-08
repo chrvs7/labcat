@@ -162,6 +162,8 @@ class Agent:
             log.warning("no checks enabled, nothing to do")
             return
         log.info("running %d checks: %s", len(checks), ", ".join(c.name for c in checks))
+        if not self.config.notify.targets:
+            log.warning("no notify targets configured, alerts will only show up in this log")
         if self.config.history.enabled:
             self.store = await Store.open(self.config.history.path)
             if closed := await self.store.close_orphans(utcnow()):

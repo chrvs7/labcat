@@ -7,7 +7,8 @@ from pathlib import Path
 
 from labcat import __version__
 from labcat.config import Config, ConfigError, load_config
-from labcat.main import Agent
+from labcat.discovery import discover, render
+from labcat.main import Agent, build_checks
 from labcat.notify.notifier import Notifier
 
 
@@ -24,22 +25,31 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("run", help="start the agent")
     sub.add_parser("test-notify", help="send a test message to every notify target")
+    sub.add_parser("check-config", help="validate the config and show which checks would run")
+    init = sub.add_parser("init", help="scan this host and write a starter config")
+    init.add_argument("--force", action="store_true", help="overwrite an existing config")
     return parser
+
+
+def setup_logging(fmt: str) -> None:
+    logging.basicConfig(level=logging.INFO, format=fmt)
+    # httpx logs every request at INFO, which buries the lines that matter
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "init":
+        return init(args.config, args.force)
     try:
         config = load_config(args.config)
         if args.command == "run":
-            logging.basicConfig(
-                level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-            )
-            # httpx logs every request at INFO, which buries the lines that matter
-            logging.getLogger("httpx").setLevel(logging.WARNING)
+            setup_logging("%(asctime)s %(levelname)s %(name)s: %(message)s")
             asyncio.run(Agent(config).run())
         elif args.command == "test-notify":
             return asyncio.run(test_notify(config))
+        elif args.command == "check-config":
+            return check_config(config)
     except ConfigError as e:
         print(e, file=sys.stderr)
         return 2
@@ -55,3 +65,25 @@ async def test_notify(config: Config) -> int:
     for name, ok in results.items():
         print(f"{name}: {'sent' if ok else 'FAILED'}")
     return 0 if all(results.values()) else 1
+
+
+def init(path: Path, force: bool) -> int:
+    if path.exists() and not force:
+        print(f"{path} already exists, use --force to overwrite it", file=sys.stderr)
+        return 1
+    path.write_text(render(discover()))
+    print(f"wrote {path}, check it over and then run: labcat check-config")
+    return 0
+
+
+def check_config(config: Config) -> int:
+    setup_logging("%(message)s")
+    # Building these catches what the schema can't: bad apprise URLs, and
+    # "auto" checks this host can't run.
+    Notifier(config.notify.targets)
+    checks = build_checks(config)
+    targets = len(config.notify.targets)
+    print(f"config ok: {targets} notify target{'s' * (targets != 1)}, {len(checks)} checks")
+    for check in checks:
+        print(f"  {check.name} every {check.interval}s")
+    return 0
