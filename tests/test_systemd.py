@@ -32,7 +32,7 @@ def test_listed_units() -> None:
         ("systemd.nosuch.service", Status.CRIT, "systemd nosuch.service not found"),
         (
             "systemd.worker.service",
-            Status.WARN,
+            Status.OK,
             "systemd worker.service restarting after exit-code",
         ),
     ]

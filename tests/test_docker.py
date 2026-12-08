@@ -40,7 +40,7 @@ async def test_real_snapshot() -> None:
             "docker labcat-test-stopped exited (exit code 137), not expected to run",
         ),
         "docker.labcat-test-crashloop": (
-            Status.WARN,
+            Status.OK,
             "docker labcat-test-crashloop restarting, last exit code 1",
         ),
         "docker.labcat-test-unhealthy": (
@@ -59,7 +59,7 @@ def test_restart_loop_counts_within_window() -> None:
     for minute, count in [(0, 10), (1, 11), (2, 12), (3, 13)]:
         info = {**info, "RestartCount": count}
         statuses.append(check.evaluate("crash", info, T0 + timedelta(minutes=minute)).status)
-    assert statuses == [Status.WARN, Status.WARN, Status.WARN, Status.CRIT]
+    assert statuses == [Status.OK, Status.OK, Status.OK, Status.CRIT]
     result = check.evaluate("crash", info, T0 + timedelta(minutes=4))
     assert result.message == "docker crash restart loop: 3 restarts in 4m, last exit code 1"
 

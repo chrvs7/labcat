@@ -107,7 +107,8 @@ class Pm2Check(Check):
                 return CheckResult(key, Status.CRIT, None, f"{prefix} stopped")
             return CheckResult(key, Status.OK, None, f"{prefix} stopped, not expected to run")
         if status != "online":
-            # launching, stopping, or "waiting restart" between crashes
-            return CheckResult(key, Status.WARN, total, f"{prefix} {status}")
+            # pm2 sits in "waiting restart" between crashes. One crash isn't worth
+            # a message; if they keep coming, the restart loop alert fires.
+            return CheckResult(key, Status.OK, total, f"{prefix} {status}")
         self._seen_online.add(name)
         return CheckResult(key, Status.OK, total, f"{prefix} online")

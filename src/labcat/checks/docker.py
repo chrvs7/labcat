@@ -102,8 +102,10 @@ class DockerCheck(Check):
             return CheckResult(key, Status.CRIT, total, msg)
 
         if state["Restarting"]:
+            # One restart isn't worth a message. If it keeps happening, the
+            # restart loop alert above fires, and that's the one that matters.
             msg = f"{prefix} restarting, last exit code {state['ExitCode']}"
-            return CheckResult(key, Status.WARN, total, msg)
+            return CheckResult(key, Status.OK, total, msg)
 
         if not state["Running"]:
             self._unhealthy_since.pop(name, None)

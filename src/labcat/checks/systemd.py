@@ -100,8 +100,10 @@ class SystemdCheck(Check):
             msg = f"{prefix} restart loop: {restarts} restarts in {format_duration(span)}"
             return CheckResult(key, Status.CRIT, total, msg)
         if sub == "auto-restart":
+            # One restart isn't worth a message; if they keep coming, the restart
+            # loop alert fires.
             msg = f"{prefix} restarting after {unit['Result']}"
-            return CheckResult(key, Status.WARN, total, msg)
+            return CheckResult(key, Status.OK, total, msg)
         if listed and active != "active":
             return CheckResult(key, Status.CRIT, total, f"{prefix} {active} ({sub})")
         return CheckResult(key, Status.OK, total, f"{prefix} {active} ({sub})")
