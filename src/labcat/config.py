@@ -77,6 +77,16 @@ class DockerConfig(Model):
     unhealthy_minutes: int = Field(default=5, ge=0)
 
 
+class SystemdConfig(Model):
+    enabled: Enabled = "auto"
+    interval: int = Field(default=60, ge=5)
+    # Units that should always be active.
+    units: list[str] = Field(default_factory=list)
+    # Also alert on any unit on the host that ends up failed.
+    any_failed: bool = True
+    restart_alert: int = Field(default=3, ge=1)
+
+
 class Pm2Config(Model):
     enabled: Enabled = "auto"
     interval: int = Field(default=60, ge=5)
@@ -112,6 +122,7 @@ class ChecksConfig(Model):
     smart: SmartConfig = Field(default_factory=SmartConfig)
     docker: DockerConfig = Field(default_factory=DockerConfig)
     pm2: Pm2Config = Field(default_factory=Pm2Config)
+    systemd: SystemdConfig = Field(default_factory=SystemdConfig)
     http: list[HttpConfig] = Field(default_factory=list)
     tcp: list[TcpConfig] = Field(default_factory=list)
 

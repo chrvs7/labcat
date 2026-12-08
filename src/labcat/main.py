@@ -9,6 +9,7 @@ from labcat.checks.http import HttpCheck
 from labcat.checks.pm2 import Pm2Check, pm2_available
 from labcat.checks.raid import RaidCheck, has_arrays
 from labcat.checks.smart import SmartCheck, smartctl_available
+from labcat.checks.systemd import SystemdCheck, systemd_available
 from labcat.checks.tcp import TcpCheck
 from labcat.config import Config, Enabled
 from labcat.notify.notifier import Notifier
@@ -47,6 +48,8 @@ def build_checks(config: Config) -> list[Check]:
     pm2 = cfg.pm2
     if wanted("pm2", pm2.enabled, lambda: pm2_available(pm2.bin), f"{pm2.bin} not found"):
         checks.append(Pm2Check(pm2))
+    if wanted("systemd", cfg.systemd.enabled, systemd_available, "systemd isn't running"):
+        checks.append(SystemdCheck(cfg.systemd))
     checks += [HttpCheck(c) for c in cfg.http]
     checks += [TcpCheck(c) for c in cfg.tcp]
     return checks
