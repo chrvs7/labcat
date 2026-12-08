@@ -93,3 +93,14 @@ async def test_missing_smartctl(tmp_path: Path) -> None:
     [result] = await SmartCheck(SmartConfig(), str(tmp_path / "nope")).run()
     assert result.status is Status.UNKNOWN
     assert result.message.endswith("not found")
+
+
+async def test_nvme_health_read_denied_is_unknown(tmp_path: Path) -> None:
+    output = (FIXTURES / "smart_nvme_no_admin.json").read_text()
+    smartctl = fake_smartctl(tmp_path, 4, output)
+    [result] = await SmartCheck(SmartConfig(devices=["/dev/nvme0"]), smartctl).run()
+    assert (result.status, result.message) == (
+        Status.UNKNOWN,
+        "/dev/nvme0: Read NVMe SMART/Health Information failed: "
+        "NVME_IOCTL_ADMIN_CMD: Permission denied",
+    )

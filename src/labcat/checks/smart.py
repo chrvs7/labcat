@@ -110,8 +110,12 @@ class SmartCheck(Check):
         except json.JSONDecodeError:
             msg = f"smartctl gave no JSON for {device} (exit code {done.returncode})"
             return CheckResult(key, Status.UNKNOWN, None, msg)
+        messages = data.get("smartctl", {}).get("messages", [])
+        reason = messages[0]["string"] if messages else f"smartctl exit code {done.returncode}"
         if done.returncode & EXIT_NO_DATA:
-            messages = data.get("smartctl", {}).get("messages", [])
-            reason = messages[0]["string"] if messages else f"smartctl exit code {done.returncode}"
+            return CheckResult(key, Status.UNKNOWN, None, f"{device}: {reason}")
+        # Exit code 4 can mean the health read itself failed (NVMe without
+        # CAP_SYS_ADMIN, for one). Without health data, "healthy" would be a lie.
+        if "smart_status" not in data:
             return CheckResult(key, Status.UNKNOWN, None, f"{device}: {reason}")
         return evaluate(device, data, self.config)
