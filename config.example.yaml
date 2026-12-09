@@ -12,6 +12,8 @@ notify:
       min_severity: crit
   cooldown_minutes: 30
   fail_threshold: 2
+  # alerts to never send, by key, globs ok
+  # mute: ["disk./", "docker.*"]
   summary:
     enabled: true
     cron: "0 18 * * SUN"

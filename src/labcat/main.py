@@ -1,4 +1,5 @@
 import asyncio
+import fnmatch
 import logging
 import sqlite3
 from collections.abc import Callable
@@ -105,6 +106,9 @@ class Agent:
     async def handle(self, check: Check, results: list[CheckResult]) -> None:
         alerts = self.state.process(check.name, results)
         for alert in alerts:
+            if self.muted(alert.key):
+                log.info("muted alert: %s", alert.text)
+                continue
             log.warning("alert: %s", alert.text)
             note = Note(
                 title=f"{alert.status} {label(alert.key)}",
@@ -122,6 +126,9 @@ class Agent:
                 await self.store.record_alert(alert)
         except sqlite3.Error as e:
             log.error("could not write history: %s", e)
+
+    def muted(self, key: str) -> bool:
+        return any(fnmatch.fnmatchcase(key, p) for p in self.config.notify.mute)
 
     async def prune_loop(self, store: Store) -> None:
         keep = timedelta(days=self.config.history.retention_days)

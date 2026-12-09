@@ -61,6 +61,9 @@ class NotifyConfig(Model):
     """While something stays broken, repeat the alert this often."""
     fail_threshold: int = Field(default=2, ge=1)
     """Failures in a row before alerting, and OKs in a row before recovering."""
+    mute: list[str] = Field(default_factory=list)
+    """Alert keys to never send, like "disk./" or "docker.*". The key is the alert
+    title after the status, with a dot after the check name. Still logged and kept in history."""
     summary: SummaryConfig = Field(default_factory=SummaryConfig)
 
 

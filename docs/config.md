@@ -22,6 +22,7 @@ Where alerts go and how often.
 | `targets` | list | `[]` | A list, each item with the keys under `notify.targets`. Alert destinations. With none, alerts only show up in labcat's log. |
 | `cooldown_minutes` | int | `30` | While something stays broken, repeat the alert this often. |
 | `fail_threshold` | int | `2` | Failures in a row before alerting, and OKs in a row before recovering. |
+| `mute` | list of str | `[]` | Alert keys to never send, like "disk./" or "docker.*". The key is the alert title after the status, with a dot after the check name. Still logged and kept in history. |
 
 ## notify.targets
 

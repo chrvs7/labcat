@@ -38,6 +38,23 @@ async def test_alerts_still_go_out_when_history_fails(
     assert "could not write history" in caplog.text
 
 
+async def test_muted_alerts_are_not_sent(inbox: Inbox) -> None:
+    config = Config.model_validate(
+        {"notify": {"targets": [{"url": inbox.url()}], "fail_threshold": 1, "mute": ["disk./"]}}
+    )
+    agent = Agent(config)
+    root = CheckResult("disk./", Status.CRIT, 91.0, "disk / at 91%")
+    media = CheckResult("disk./mnt/media", Status.CRIT, 99.0, "disk /mnt/media at 99%")
+    await agent.handle(Raid(), [root, media])
+    assert inbox.titles == ["CRIT disk /mnt/media"]
+
+
+def test_mute_globs() -> None:
+    agent = Agent(Config.model_validate({"notify": {"mute": ["docker.*"]}}))
+    assert agent.muted("docker.jellyfin")
+    assert not agent.muted("disk./")
+
+
 async def test_heartbeat_pings_url() -> None:
     hits: list[str] = []
 
