@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from labcat.checks.base import Check, CheckResult, Status
-from labcat.config import DiskConfig
+from labcat.config import DiskConfig, MountConfig
 
 # zfs pools don't have a /dev source
 NON_DEV_FILESYSTEMS = {"zfs"}
@@ -49,17 +49,21 @@ class DiskCheck(Check):
         mounts = discover_mounts() if self.config.mounts == "auto" else self.config.mounts
         return [self.check_mount(m) for m in mounts]
 
-    def check_mount(self, mount: str) -> CheckResult:
+    def check_mount(self, entry: str | MountConfig) -> CheckResult:
+        if isinstance(entry, str):
+            entry = MountConfig(path=entry)
+        mount = entry.path
+        warn = self.config.warn if entry.warn is None else entry.warn
+        crit = self.config.crit if entry.crit is None else entry.crit
         key = f"disk.{mount}"
         if not os.path.ismount(mount):
             # usually a dropped drive, writes now fill up /
             return CheckResult(key, Status.CRIT, None, f"disk {mount} is not mounted")
         pct = usage_percent(mount)
-        cfg = self.config
-        if pct >= cfg.crit:
-            status, note = Status.CRIT, f" (crit {cfg.crit:g}%)"
-        elif pct >= cfg.warn:
-            status, note = Status.WARN, f" (warn {cfg.warn:g}%)"
+        if pct >= crit:
+            status, note = Status.CRIT, f" (crit {crit:g}%)"
+        elif pct >= warn:
+            status, note = Status.WARN, f" (warn {warn:g}%)"
         else:
             status, note = Status.OK, ""
         return CheckResult(key, status, round(pct, 1), f"disk {mount} at {pct:.0f}%{note}")

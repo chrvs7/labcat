@@ -81,7 +81,7 @@ Space used on each filesystem.
 |---|---|---|---|
 | `enabled` | bool or auto | `true` |  |
 | `interval` | int | `300` | Seconds between runs. |
-| `mounts` | auto or list of str | `auto` | auto finds every writable filesystem on a block device. |
+| `mounts` | auto or list of str or section | `auto` | auto finds every writable filesystem on a block device. A list entry can be a path, or {path, warn, crit} to give that mount its own thresholds. |
 | `warn` | float | `80` | Percent used. |
 | `crit` | float | `90` | Percent used. |
 

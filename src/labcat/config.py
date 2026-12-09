@@ -86,13 +86,22 @@ class HistoryConfig(Model):
 Enabled = bool | Literal["auto"]
 
 
+class MountConfig(Model):
+    path: str
+    warn: float | None = Field(default=None, gt=0, le=100)
+    """Overrides checks.disk.warn for this mount."""
+    crit: float | None = Field(default=None, gt=0, le=100)
+    """Overrides checks.disk.crit for this mount."""
+
+
 class DiskConfig(Model):
     """Space used on each filesystem."""
 
     enabled: Enabled = True
     interval: int = Field(default=300, ge=5)
-    mounts: Literal["auto"] | list[str] = "auto"
-    """auto finds every writable filesystem on a block device."""
+    mounts: Literal["auto"] | list[str | MountConfig] = "auto"
+    """auto finds every writable filesystem on a block device. A list entry can be
+    a path, or {path, warn, crit} to give that mount its own thresholds."""
     warn: float = Field(default=80, gt=0, le=100)
     """Percent used."""
     crit: float = Field(default=90, gt=0, le=100)
